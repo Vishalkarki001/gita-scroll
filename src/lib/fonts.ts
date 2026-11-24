@@ -1,10 +1,18 @@
-import { Poppins, Tiro_Devanagari_Sanskrit } from "next/font/google";
+import { Mukta, Rozha_One, Tiro_Devanagari_Sanskrit } from "next/font/google";
 
-/** UI + Hinglish text */
-export const uiFont = Poppins({
-  variable: "--font-poppins",
-  subsets: ["latin"],
+/** Body + UI text (Latin + Devanagari) — by Ek Type, an Indian type foundry. */
+export const uiFont = Mukta({
+  variable: "--font-mukta",
+  subsets: ["latin", "devanagari"],
   weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
+
+/** Display headings — high-contrast, Indian print-poster style. */
+export const displayFont = Rozha_One({
+  variable: "--font-rozha",
+  subsets: ["latin", "devanagari"],
+  weight: "400",
   display: "swap",
 });
 

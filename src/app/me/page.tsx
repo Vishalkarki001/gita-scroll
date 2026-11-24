@@ -6,11 +6,10 @@ import { MyJourney } from "@/components/layout/MyJourney";
 export const metadata: Metadata = { title: "Meri Yatra" };
 
 export default function MePage() {
-  const all = getAllShloks();
   return (
-    <div className="h-full overflow-y-auto">
-      <PageHeader title="Meri Yatra" subtitle="Aapki Gita progress" />
-      <MyJourney all={all} />
+    <div className="scroll-area h-full overflow-y-auto">
+      <PageHeader kicker="मेरी यात्रा" title="Meri Yatra" subtitle="Roz thoda, par roz." />
+      <MyJourney all={getAllShloks()} />
     </div>
   );
 }

@@ -51,7 +51,6 @@ export interface Chapter {
 export interface Mood {
   id: MoodId;
   label: string;
-  emoji: string;
   /** Hinglish line shown on the mood feed header */
   tagline: string;
 }

@@ -2,17 +2,19 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Loader2, Phone, RotateCcw, Send, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUp, Loader2, Phone, RotateCcw } from "lucide-react";
 import type { AskError, AskResponse } from "@/lib/ask/types";
 import { MAX_QUESTION_LENGTH } from "@/lib/ask/types";
 import { shlokPath } from "@/lib/paths";
 import { SPEAKER_NAMES } from "@/lib/speakers";
+import { toDeva } from "@/lib/devanagari";
 import { ShlokText } from "@/components/shlok/ShlokText";
+import { Diya, Frame, Ornament } from "@/components/ui/Brand";
 
 const EXAMPLES = [
   "Exam aa rahe hain aur padhai mein mann nahi lag raha",
   "Breakup ho gaya, kuch achha nahi lag raha",
-  "Job ke interview mein baar baar reject ho raha hoon",
+  "Interview mein baar baar reject ho raha hoon",
   "Ghar walon pe bahut gussa aata hai",
   "Career ka decision nahi le paa raha",
   "Raat ko overthinking se neend nahi aati",
@@ -58,17 +60,17 @@ export function AskGita() {
   }
 
   return (
-    <div className="space-y-6 px-4 pb-10">
+    <div className="px-5 pt-5 pb-12">
       {state.status !== "done" && (
         <form
           onSubmit={(e) => {
             e.preventDefault();
             ask(question);
           }}
-          className="rounded-3xl bg-night-2 p-4 ring-1 ring-white/10 focus-within:ring-saffron/60"
+          className="rounded-xl border border-line bg-surface p-4 shadow-[0_1px_0_var(--line)] focus-within:border-accent/60"
         >
-          <label htmlFor="ask-input" className="sr-only">
-            Aapki problem
+          <label htmlFor="ask-input" className="eyebrow">
+            Aapki baat
           </label>
           <textarea
             id="ask-input"
@@ -81,19 +83,19 @@ export function AskGita() {
             maxLength={MAX_QUESTION_LENGTH}
             rows={4}
             disabled={state.status === "loading"}
-            placeholder="Jo mann mein hai, likh do… jaise 'Kaam ka bahut stress hai aur kuch samajh nahi aa raha'"
-            className="w-full resize-none bg-transparent text-[0.95rem] leading-relaxed placeholder:text-cream/35 focus:outline-none"
+            placeholder="Jaise: Kaam ka bahut stress hai aur samajh nahi aa raha kya karun…"
+            className="mt-2 w-full resize-none bg-transparent text-[1.05rem] leading-relaxed placeholder:text-faint focus:outline-none"
           />
-          <div className="mt-2 flex items-center justify-between gap-3">
-            <span className="text-[11px] tabular-nums text-cream/40">
+          <div className="mt-1 flex items-center justify-between gap-3 border-t border-line pt-3">
+            <span className="text-xs tabular-nums text-faint">
               {question.length}/{MAX_QUESTION_LENGTH}
             </span>
             <button
               type="submit"
               disabled={question.trim().length < 3 || state.status === "loading"}
-              className="flex items-center gap-2 rounded-full bg-saffron px-5 py-2.5 text-sm font-semibold text-night transition disabled:opacity-40"
+              className="flex items-center gap-1.5 rounded-full bg-accent py-2 pr-4 pl-3.5 text-sm font-semibold text-on-accent transition disabled:opacity-35"
             >
-              {state.status === "loading" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Send size={16} aria-hidden />}
+              {state.status === "loading" ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <ArrowUp size={16} aria-hidden />}
               Poochho
             </button>
           </div>
@@ -101,40 +103,39 @@ export function AskGita() {
       )}
 
       {state.status === "idle" && (
-        <section>
-          <h2 className="mb-3 text-xs font-semibold tracking-wider text-cream/50 uppercase">Ya inme se chuno</h2>
-          <ul className="flex flex-wrap gap-2">
+        <section className="mt-8">
+          <h2 className="eyebrow">Ya inme se koi chuno</h2>
+          <ul className="mt-2 divide-y divide-line border-y border-line">
             {EXAMPLES.map((ex) => (
               <li key={ex}>
                 <button
                   type="button"
                   onClick={() => ask(ex)}
-                  className="rounded-full bg-white/6 px-3.5 py-2 text-left text-sm text-cream/85 ring-1 ring-white/10 transition hover:ring-saffron/50"
+                  className="group flex w-full items-center justify-between gap-3 py-3 text-left hover:text-accent"
                 >
-                  {ex}
+                  <span>&ldquo;{ex}&rdquo;</span>
+                  <ArrowRight size={16} className="shrink-0 text-faint group-hover:text-accent" aria-hidden />
                 </button>
               </li>
             ))}
           </ul>
-          <p className="mt-6 text-xs leading-relaxed text-cream/40">
-            Gita Scroll aapki baat save nahi karta. Jawaab banane ke liye ise AI (Claude) ko bheja jaata hai, isliye naam,
-            number jaisi personal details mat likho. Yeh guidance hai, therapy ya medical salah nahi.
+          <p className="mt-6 text-sm leading-relaxed text-muted">
+            Gita Scroll aapki baat save nahi karta. Jawaab banane ke liye ise AI (Claude) ko bheja jaata hai, isliye naam, number
+            jaisi personal details mat likho. Yeh guidance hai, therapy ya medical salah nahi.
           </p>
         </section>
       )}
 
       {state.status === "loading" && (
-        <div className="card-glow flex flex-col items-center gap-3 rounded-3xl px-6 py-10 text-center ring-1 ring-white/10" role="status">
-          <span className="text-4xl animate-pulse" aria-hidden>
-            🪔
-          </span>
-          <p className="font-medium">Gita mein aapke liye shlok dhoondh rahe hain…</p>
-          <p className="text-xs text-cream/50">Bas kuch second</p>
+        <div className="mt-6 flex flex-col items-center py-12 text-center" role="status">
+          <Diya size={52} />
+          <p className="mt-4 font-display text-xl">Gita ke panne palat rahe hain…</p>
+          <p className="mt-1 text-sm text-muted">Aapke liye sahi shlok dhoondh rahe hain</p>
         </div>
       )}
 
       {state.status === "error" && (
-        <p role="alert" className="rounded-2xl bg-lotus/15 p-4 text-sm text-cream ring-1 ring-lotus/40">
+        <p role="alert" className="mt-5 rounded-lg border border-accent/40 bg-accent-soft p-4 text-sm">
           {state.message}
         </p>
       )}
@@ -146,65 +147,70 @@ export function AskGita() {
 
 function Answer({ question, answer, onReset }: { question: string; answer: AskResponse; onReset: () => void }) {
   return (
-    <div className="space-y-5">
-      <p className="ml-auto w-fit max-w-[85%] rounded-3xl rounded-br-md bg-white/8 px-4 py-3 text-sm text-cream/85">{question}</p>
+    <div className="fade-up space-y-7">
+      <blockquote className="border-l-2 border-line pl-4 text-muted italic">&ldquo;{question}&rdquo;</blockquote>
 
       {answer.crisis && (
-        <section role="alert" className="rounded-3xl bg-lotus/15 p-5 ring-1 ring-lotus/50">
-          <h2 className="font-semibold">Aap akele nahi ho 💛</h2>
-          <p className="mt-1 text-sm text-cream/80">Abhi kisi se baat karo. Yeh free hai, 24x7, aur poori tarah private.</p>
+        <section role="alert" className="rounded-xl border-2 border-accent bg-accent-soft p-5">
+          <h2 className="font-display text-2xl">Aap akele nahi ho</h2>
+          <p className="mt-1 text-sm">Abhi kisi se baat karo. Yeh free hai, 24x7, aur poori tarah private.</p>
           <div className="mt-4 flex flex-col gap-2">
-            <a href="tel:14416" className="flex items-center justify-center gap-2 rounded-full bg-cream px-5 py-3 text-sm font-semibold text-night">
-              <Phone size={16} aria-hidden /> Tele-MANAS: 14416
+            <a href="tel:14416" className="flex items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-semibold text-on-accent">
+              <Phone size={16} aria-hidden /> Tele-MANAS · 14416
             </a>
-            <a href="tel:112" className="flex items-center justify-center gap-2 rounded-full bg-white/10 px-5 py-3 text-sm font-semibold ring-1 ring-white/15">
-              <Phone size={16} aria-hidden /> Emergency: 112
+            <a href="tel:112" className="flex items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 py-3 font-semibold">
+              <Phone size={16} aria-hidden /> Emergency · 112
             </a>
           </div>
         </section>
       )}
 
-      <section className="card-glow rounded-3xl p-5 ring-1 ring-saffron/30">
-        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-saffron uppercase">
-          <Sparkles size={14} aria-hidden /> Gita ki raah
-        </p>
-        <p className="mt-2 whitespace-pre-line leading-relaxed text-cream/90">{answer.guidance}</p>
+      <section>
+        <h2 className="eyebrow text-accent">Gita ki raah</h2>
+        <p className="mt-2 text-[1.1rem] leading-relaxed whitespace-pre-line">{answer.guidance}</p>
       </section>
 
       {answer.results.length > 0 && (
-        <section className="space-y-4">
-          <h2 className="text-xs font-semibold tracking-wider text-cream/50 uppercase">Aapke liye shlok</h2>
-          {answer.results.map(({ shlok, why }) => (
-            <article key={shlok.id} className="rounded-3xl bg-night-2 p-5 ring-1 ring-white/10">
-              <p className="mb-4 text-center text-xs text-cream/55">
-                {shlok.id} · {SPEAKER_NAMES[shlok.speaker]}
-              </p>
-              <ShlokText shlok={shlok} />
-              <p className="mt-4 text-center font-semibold leading-snug">{shlok.lesson}</p>
-              {why && (
-                <p className="mt-3 rounded-2xl bg-white/5 p-3 text-sm leading-relaxed text-cream/75">
-                  <span className="font-semibold text-saffron">Aapke liye: </span>
-                  {why}
+        <section>
+          <Ornament className="mx-auto text-accent/60" />
+          <h2 className="eyebrow mt-5">Aapke liye shlok</h2>
+          <div className="mt-3 space-y-4">
+            {answer.results.map(({ shlok, why }) => (
+              <article key={shlok.id} className="relative rounded-sm bg-surface px-5 pt-7 pb-5 shadow-[0_1px_0_var(--line)]">
+                <Frame inset={5} />
+                <p className="relative mb-3 text-center text-xs text-muted">
+                  <span lang="sa" className="font-sanskrit text-accent">
+                    {toDeva(shlok.id)}
+                  </span>{" "}
+                  · {SPEAKER_NAMES[shlok.speaker]}
                 </p>
-              )}
-              <Link href={shlokPath(shlok)} className="mt-4 flex items-center justify-center gap-1 text-sm font-medium text-saffron">
-                Poora matlab padho <ArrowRight size={15} aria-hidden />
-              </Link>
-            </article>
-          ))}
+                <ShlokText shlok={shlok} size="sm" className="relative" />
+                <p className="relative mt-4 text-center font-display text-xl leading-snug">{shlok.lesson}</p>
+                {why && (
+                  <p className="relative mt-4 border-t border-line pt-3 text-sm leading-relaxed text-muted">
+                    <span className="font-semibold text-ink">Aapke liye: </span>
+                    {why}
+                  </p>
+                )}
+                <Link href={shlokPath(shlok)} className="relative mt-4 flex items-center justify-center gap-1 text-sm font-semibold text-accent">
+                  Poora matlab padho <ArrowRight size={15} aria-hidden />
+                </Link>
+              </article>
+            ))}
+          </div>
         </section>
       )}
 
       <button
         type="button"
         onClick={onReset}
-        className="mx-auto flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-sm font-semibold ring-1 ring-white/15"
+        className="mx-auto flex items-center gap-2 rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold"
       >
         <RotateCcw size={15} aria-hidden /> Naya sawaal
       </button>
 
       {answer.source === "offline" && (
-        <p className="text-center text-[11px] text-cream/35">Offline mode: mood ke hisaab se shlok chune gaye hain.</p>
+        <p className="text-center text-xs text-faint">Offline mode: aapke mood ke hisaab se prasiddh shlok chune gaye hain.</p>
       )}
     </div>
   );

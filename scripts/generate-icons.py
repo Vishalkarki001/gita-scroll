@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Generates the app icons (a glowing diya flame on a night background).
+Generates the app icons: a sindoor-red diya with a golden flame on old paper.
 
     python3 scripts/generate-icons.py
 
@@ -12,10 +12,11 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-NIGHT = (11, 8, 20, 255)
-SAFFRON = (245, 165, 36, 255)
-DEEP = (224, 122, 31, 255)
-CREAM = (251, 243, 228, 255)
+PAPER = (244, 236, 221, 255)
+SINDOOR = (181, 54, 27, 255)
+GOLD = (229, 160, 40, 255)
+CREAM = (251, 246, 236, 255)
+INK = (33, 26, 20, 255)
 SS = 4  # supersampling factor for smooth edges
 
 
@@ -33,14 +34,14 @@ def flame(draw: ImageDraw.ImageDraw, cx: float, base: float, w: float, h: float,
 
 def render(size: int, maskable: bool) -> Image.Image:
     S = size * SS
-    img = Image.new("RGBA", (S, S), NIGHT)
+    img = Image.new("RGBA", (S, S), PAPER)
 
-    # Saffron glow
+    # Warm halo behind the flame
     glow = Image.new("RGBA", (S, S), (0, 0, 0, 0))
     gd = ImageDraw.Draw(glow)
-    gr = S * 0.36
-    gd.ellipse([S / 2 - gr, S * 0.46 - gr, S / 2 + gr, S * 0.46 + gr], fill=(245, 140, 36, 150))
-    glow = glow.filter(ImageFilter.GaussianBlur(S * 0.12))
+    gr = S * 0.22
+    gd.ellipse([S / 2 - gr, S * 0.40 - gr, S / 2 + gr, S * 0.40 + gr], fill=(229, 160, 40, 70))
+    glow = glow.filter(ImageFilter.GaussianBlur(S * 0.08))
     img.alpha_composite(glow)
 
     # Content scale: maskable icons must keep artwork inside the central 80% safe zone.
@@ -51,12 +52,12 @@ def render(size: int, maskable: bool) -> Image.Image:
     # Diya bowl
     bw, bh = S * 0.46 * k, S * 0.16 * k
     by = S / 2 + S * 0.18 * k
-    d.chord([cx - bw / 2, by - bh, cx + bw / 2, by + bh], 0, 180, fill=DEEP)
-    d.rectangle([cx - bw / 2, by - S * 0.012 * k, cx + bw / 2, by + S * 0.004 * k], fill=SAFFRON)
+    d.chord([cx - bw / 2, by - bh, cx + bw / 2, by + bh], 0, 180, fill=SINDOOR)
+    d.rectangle([cx - bw / 2, by - S * 0.012 * k, cx + bw / 2, by + S * 0.004 * k], fill=INK)
 
     # Flame (outer saffron, inner cream)
     fb = by - S * 0.02 * k
-    flame(d, cx, fb, S * 0.2 * k, S * 0.42 * k, SAFFRON)
+    flame(d, cx, fb, S * 0.2 * k, S * 0.42 * k, GOLD)
     flame(d, cx, fb - S * 0.015 * k, S * 0.1 * k, S * 0.25 * k, CREAM)
 
     return img.resize((size, size), Image.LANCZOS)

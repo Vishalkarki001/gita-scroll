@@ -43,8 +43,8 @@ function offlineAnswer(question: string): AskResponse {
   const shloks = crisis ? getMoodShloks("dukh").slice(0, 1) : [...primary, ...extra];
 
   const guidance = crisis
-    ? "Jo tum feel kar rahe ho, woh bahut bhaari hai — aur tumhe yeh akele nahi uthana. Abhi kisi apne ko call karo, ya Tele-MANAS (14416, free, 24x7) pe baat karo. Tumhari zindagi keemti hai. 🙏"
-    : `${mood.emoji} ${mood.tagline} Neeche ke shlok aaram se padho — aur ek line chuno jo aaj ke liye tumhari ho.`;
+    ? "Jo tum feel kar rahe ho, woh bahut bhaari hai — aur tumhe yeh akele nahi uthana. Abhi kisi apne ko call karo, ya Tele-MANAS (14416, free, 24x7) pe baat karo. Tumhari zindagi keemti hai."
+    : `${mood.tagline} Neeche ke shlok aaram se padho — aur ek line chuno jo aaj ke liye tumhari ho.`;
 
   return {
     source: "offline",

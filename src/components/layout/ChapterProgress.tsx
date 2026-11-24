@@ -9,20 +9,18 @@ export function ChapterProgress({ chapter, total }: { chapter: number; total: nu
   const pct = Math.round((read / total) * 100);
 
   return (
-    <span className="mt-2 flex items-center gap-2">
+    <span className="mt-2.5 flex items-center gap-2.5">
       <span
-        className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"
+        className="h-1 flex-1 overflow-hidden rounded-full bg-surface-2"
         role="progressbar"
         aria-valuenow={read}
         aria-valuemin={0}
         aria-valuemax={total}
         aria-label={`Adhyay ${chapter} progress`}
       >
-        <span className="block h-full rounded-full bg-saffron" style={{ width: `${pct}%` }} />
+        <span className="block h-full rounded-full bg-accent transition-[width] duration-500" style={{ width: `${pct}%` }} />
       </span>
-      <span className="text-[11px] tabular-nums text-cream/55">
-        {read}/{total}
-      </span>
+      <span className="text-[11px] font-medium tabular-nums text-muted">{read === 0 ? "Shuru karo" : `${read}/${total} padhe`}</span>
     </span>
   );
 }

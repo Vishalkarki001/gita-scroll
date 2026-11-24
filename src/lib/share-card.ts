@@ -1,25 +1,29 @@
 "use client";
 
 import type { Shlok } from "@/types/gita";
-import { sanskritFont, uiFont } from "./fonts";
+import { displayFont, sanskritFont, uiFont } from "./fonts";
+import { toDeva } from "./devanagari";
 
 /**
- * Renders a 1080×1920 story-sized image of a shlok on a <canvas>, entirely in the browser.
- * Perfect for WhatsApp status / Instagram stories. Uses the same web fonts as the app,
- * so Devanagari is shaped correctly by the browser.
+ * Renders a 1080×1920 story image of a shlok on a <canvas>, entirely in the browser —
+ * styled like a page from a hand-written pothi (paper, black ink, sindoor-red verse number).
+ * Made for WhatsApp status / Instagram stories.
  */
 
 const W = 1080;
 const H = 1920;
-const PAD = 96;
+const PAD = 120;
 const MAX_W = W - PAD * 2;
 
-const SAFFRON = "#f5a524";
-const CREAM = "#fbf3e4";
+const PAPER = "#f4ecdd";
+const INK = "#211a14";
+const MUTED = "#6b5d4f";
+const SINDOOR = "#b5361b";
+const GOLD = "#b7791f";
 
 function wrap(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
-  // Keep the closing danda glued to the last word (NBSP), and split on normal spaces only.
-  const words = text.replace(/ (॥|।)/gu, "\u00a0$1").split(/ +/);
+  // Keep a closing danda glued to the last word (NBSP), and split on normal spaces only.
+  const words = text.replace(/ (॥|।)/gu, " $1").split(/ +/);
   const lines: string[] = [];
   let line = "";
   for (const w of words) {
@@ -42,102 +46,182 @@ function clamp(lines: string[], max: number): string[] {
   return out;
 }
 
-interface Block {
-  font: string;
-  color: string;
-  lines: string[];
-  lineHeight: number;
-  gapAfter: number;
+/** Fine paper grain + soft vignette. */
+function paper(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = PAPER;
+  ctx.fillRect(0, 0, W, H);
+  const img = ctx.getImageData(0, 0, W, H);
+  const d = img.data;
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 14;
+    d[i] += n;
+    d[i + 1] += n;
+    d[i + 2] += n * 0.8;
+  }
+  ctx.putImageData(img, 0, 0);
+  const v = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, H * 0.75);
+  v.addColorStop(0, "rgba(120,80,40,0)");
+  v.addColorStop(1, "rgba(120,80,40,0.18)");
+  ctx.fillStyle = v;
+  ctx.fillRect(0, 0, W, H);
+}
+
+function frame(ctx: CanvasRenderingContext2D) {
+  ctx.strokeStyle = SINDOOR;
+  ctx.globalAlpha = 0.7;
+  ctx.lineWidth = 3;
+  ctx.strokeRect(56, 56, W - 112, H - 112);
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(72, 72, W - 144, H - 144);
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = SINDOOR;
+  for (const [x, y] of [
+    [56, 56],
+    [W - 56, 56],
+    [56, H - 56],
+    [W - 56, H - 56],
+  ]) {
+    ctx.beginPath();
+    ctx.arc(x, y, 9, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+function ornament(ctx: CanvasRenderingContext2D, y: number) {
+  const cx = W / 2;
+  ctx.strokeStyle = SINDOOR;
+  ctx.fillStyle = SINDOOR;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(cx - 170, y);
+  ctx.lineTo(cx - 34, y);
+  ctx.moveTo(cx + 34, y);
+  ctx.lineTo(cx + 170, y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(cx, y - 13);
+  ctx.lineTo(cx + 13, y);
+  ctx.lineTo(cx, y + 13);
+  ctx.lineTo(cx - 13, y);
+  ctx.closePath();
+  ctx.fill();
 }
 
 export async function renderShareCard(shlok: Shlok, speakerName: string): Promise<Blob> {
-  const sanskritFamily = sanskritFont.style.fontFamily;
-  const uiFamily = uiFont.style.fontFamily;
+  const sa = sanskritFont.style.fontFamily;
+  const ui = uiFont.style.fontFamily;
+  const disp = displayFont.style.fontFamily;
   await Promise.all([
-    document.fonts.load(`64px ${sanskritFamily}`, "कर्म"),
-    document.fonts.load(`600 60px ${uiFamily}`, "A"),
-    document.fonts.load(`400 36px ${uiFamily}`, "A"),
+    document.fonts.load(`60px ${sa}`, "कर्म॥"),
+    document.fonts.load(`70px ${disp}`, "A"),
+    document.fonts.load(`400 38px ${ui}`, "A"),
+    document.fonts.load(`600 34px ${ui}`, "A"),
   ]);
 
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
-  const ctx = canvas.getContext("2d");
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
   if (!ctx) throw new Error("Canvas not supported");
 
-  // Background: deep night + saffron glow (like a diya in the dark)
-  ctx.fillStyle = "#0b0814";
-  ctx.fillRect(0, 0, W, H);
-  const glow = ctx.createRadialGradient(W / 2, 420, 40, W / 2, 420, 1100);
-  glow.addColorStop(0, "rgba(245,165,36,0.35)");
-  glow.addColorStop(0.45, "rgba(180,70,40,0.12)");
-  glow.addColorStop(1, "rgba(11,8,20,0)");
-  ctx.fillStyle = glow;
-  ctx.fillRect(0, 0, W, H);
-
-  // Frame
-  ctx.strokeStyle = "rgba(245,165,36,0.35)";
-  ctx.lineWidth = 3;
-  ctx.strokeRect(48, 48, W - 96, H - 96);
+  paper(ctx);
+  frame(ctx);
 
   ctx.textAlign = "center";
   ctx.textBaseline = "top";
 
   // Header
-  ctx.fillStyle = SAFFRON;
-  ctx.font = `600 34px ${uiFamily}`;
-  ctx.letterSpacing = "10px";
-  ctx.fillText("GITA SCROLL", W / 2, 130);
-  ctx.letterSpacing = "0px";
-  ctx.fillStyle = "rgba(251,243,228,0.65)";
-  ctx.font = `400 34px ${uiFamily}`;
-  ctx.fillText(`Adhyay ${shlok.chapter} · Shlok ${shlok.verse} · ${speakerName}`, W / 2, 190);
+  ctx.fillStyle = SINDOOR;
+  ctx.font = `46px ${sa}`;
+  ctx.fillText("॥ श्रीमद्भगवद्गीता ॥", W / 2, 150);
+  ctx.fillStyle = MUTED;
+  ctx.font = `400 34px ${ui}`;
+  ctx.fillText(`Adhyay ${shlok.chapter} · Shlok ${shlok.verse} · ${speakerName} uvācha`, W / 2, 222);
 
-  // Measure content blocks
-  const blocks: Block[] = [];
-  ctx.font = `58px ${sanskritFamily}`;
-  const sanskritLines = shlok.sanskrit.flatMap((l) => wrap(ctx, l, MAX_W));
-  blocks.push({ font: ctx.font, color: CREAM, lines: sanskritLines, lineHeight: 96, gapAfter: 90 });
+  // Measure blocks
+  ctx.font = `58px ${sa}`;
+  const marker = `॥${toDeva(shlok.verse)}॥`;
+  const lastIdx = shlok.sanskrit.length - 1;
+  // The red verse number is part of the last line while wrapping, so its width is counted.
+  const sanskrit = shlok.sanskrit.map((l, i) => (i === lastIdx ? `${l.replace(/\s*॥\s*$/u, "")}\u00a0${marker}` : l));
+  const sLines = sanskrit.flatMap((l) => wrap(ctx, l, MAX_W));
 
-  ctx.font = `600 62px ${uiFamily}`;
-  blocks.push({ font: ctx.font, color: "#ffffff", lines: clamp(wrap(ctx, shlok.lesson, MAX_W), 4), lineHeight: 84, gapAfter: 60 });
+  ctx.font = `70px ${disp}`;
+  const lessonLines = clamp(wrap(ctx, shlok.lesson, MAX_W), 4);
+  ctx.font = `400 38px ${ui}`;
+  const meaningLines = clamp(wrap(ctx, shlok.meaning, MAX_W - 20), 6);
 
-  ctx.font = `400 38px ${uiFamily}`;
-  blocks.push({ font: ctx.font, color: "rgba(251,243,228,0.72)", lines: clamp(wrap(ctx, shlok.meaning, MAX_W), 7), lineHeight: 58, gapAfter: 0 });
-
-  const ornament = 70;
-  const total = blocks.reduce((h, b) => h + b.lines.length * b.lineHeight + b.gapAfter, 0) + ornament;
-  const top = 300;
-  const bottom = H - 260;
+  const sLH = 96;
+  const lLH = 84;
+  const mLH = 56;
+  const total = sLines.length * sLH + 120 + lessonLines.length * lLH + 56 + meaningLines.length * mLH;
+  const top = 320;
+  const bottom = H - 300;
   let y = top + Math.max(0, (bottom - top - total) / 2);
 
-  blocks.forEach((b, i) => {
-    ctx.font = b.font;
-    ctx.fillStyle = b.color;
-    for (const line of b.lines) {
+  // Sanskrit (last line ends with the red verse number)
+  ctx.font = `58px ${sa}`;
+  sLines.forEach((line, i) => {
+    if (i === sLines.length - 1 && line.endsWith(marker)) {
+      const text = line.slice(0, -marker.length);
+      const wText = ctx.measureText(text).width;
+      const wMark = ctx.measureText(marker).width;
+      const start = W / 2 - (wText + wMark) / 2;
+      ctx.textAlign = "left";
+      ctx.fillStyle = INK;
+      ctx.fillText(text, start, y);
+      ctx.fillStyle = SINDOOR;
+      ctx.fillText(marker, start + wText, y);
+      ctx.textAlign = "center";
+    } else {
+      ctx.fillStyle = INK;
       ctx.fillText(line, W / 2, y);
-      y += b.lineHeight;
     }
-    if (i === 0) {
-      // Ornament between shlok and lesson
-      y += 20;
-      ctx.fillStyle = SAFFRON;
-      ctx.fillRect(W / 2 - 90, y, 180, 3);
-      ctx.beginPath();
-      ctx.arc(W / 2, y + 1.5, 9, 0, Math.PI * 2);
-      ctx.fill();
-      y += ornament - 20;
-    }
-    y += b.gapAfter;
+    y += sLH;
   });
 
-  // Footer
-  ctx.fillStyle = "rgba(251,243,228,0.5)";
-  ctx.font = `400 32px ${uiFamily}`;
-  ctx.fillText("Roz ek shlok · Swipe karo, seekho", W / 2, H - 200);
-  ctx.fillStyle = SAFFRON;
-  ctx.font = `600 34px ${uiFamily}`;
-  ctx.fillText(window.location.host, W / 2, H - 145);
+  y += 40;
+  ornament(ctx, y + 10);
+  y += 80;
+
+  ctx.font = `70px ${disp}`;
+  ctx.fillStyle = INK;
+  for (const line of lessonLines) {
+    ctx.fillText(line, W / 2, y);
+    y += lLH;
+  }
+  y += 56;
+
+  ctx.font = `400 38px ${ui}`;
+  ctx.fillStyle = MUTED;
+  for (const line of meaningLines) {
+    ctx.fillText(line, W / 2, y);
+    y += mLH;
+  }
+
+  // Footer: wordmark + site
+  ctx.font = `52px ${disp}`;
+  const g = "Gita";
+  const s = "Scroll";
+  const dot = "·";
+  const wG = ctx.measureText(g).width;
+  const wD = ctx.measureText(dot).width;
+  const wS = ctx.measureText(s).width;
+  let x = W / 2 - (wG + wD + wS) / 2;
+  const fy = H - 250;
+  ctx.textAlign = "left";
+  ctx.fillStyle = INK;
+  ctx.fillText(g, x, fy);
+  x += wG;
+  ctx.fillStyle = SINDOOR;
+  ctx.fillText(dot, x, fy);
+  x += wD;
+  ctx.fillStyle = INK;
+  ctx.fillText(s, x, fy);
+  ctx.textAlign = "center";
+  ctx.fillStyle = GOLD;
+  ctx.font = `600 30px ${ui}`;
+  ctx.fillText(`Roz ek shlok · ${window.location.host}`, W / 2, fy + 78);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not create image"))), "image/png"),

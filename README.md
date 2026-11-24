@@ -30,11 +30,35 @@ cp .env.example .env.local   # add ANTHROPIC_API_KEY for the AI guide (optional)
 npm run dev
 ```
 
+## Design system: "Pothi"
+
+The look is based on a hand-written Gita manuscript (pothi), not a generic app template.
+
+- **Light ("Kaagaz")**: old paper `#f4ecdd`, black ink `#211a14`, sindoor red `#b5361b` for verse numbers and accents.
+- **Dark ("Raat")**: diya-lit warm black `#15110d`, paper-coloured text, brighter sindoor `#ec6a40`.
+- **Theme**: Light / Dark / follow the phone. It is applied by an inline `<head>` script before first paint, so there is no flash. Settings are on the Meri Yatra page.
+- **Type**:
+  - Rozha One for display text (Indian print poster style).
+  - Mukta for body text (Ek Type).
+  - Tiro Devanagari Sanskrit for shloks and Devanagari numerals.
+- **Signature details**:
+  - Each verse ends with a red `॥४७॥`, like manuscript verse numbers.
+  - Manuscript corner frame and paper grain.
+  - A diya streak: lit while the streak is alive, plus 5 diyas for the daily goal.
+  - Mood icons instead of emoji.
+- **Tokens**: all colours are semantic CSS variables in `src/app/globals.css` (`bg`, `surface`, `ink`, `muted`, `line`, `accent`…). Components never use raw colours.
+- `assets/fonts/RozhaOne-Regular.ttf` (OFL, licence alongside) is used for the OG preview images.
+
+## PWA
+
+- Install card on the Meri Yatra page: the native prompt on Android/Chrome, and "Share → Add to Home Screen" steps on iPhone.
+- Service worker: offline pages and an `/offline` fallback. When a new version is waiting, the app shows **"Naya version aaya — Refresh"** instead of silently keeping a stale build.
+
 ## Commands
 
 ```bash
 npm run dev          # http://localhost:3000
-npm run build        # production build (417 pages prerendered)
+npm run build        # production build (418 pages prerendered)
 npm start
 npm run check        # typecheck + lint + tests
 npm test             # node:test (streak, content integrity for all chapters, AI matcher)

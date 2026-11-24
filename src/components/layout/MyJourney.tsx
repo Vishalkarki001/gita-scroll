@@ -1,34 +1,65 @@
 "use client";
 
 import Link from "next/link";
-import { Bookmark, ChevronRight, MessageCircleHeart, Sparkles } from "lucide-react";
+import { ArrowRight, Bookmark, ChevronRight, MessageCircleQuestion, Monitor, Moon, Sun } from "lucide-react";
 import type { Shlok } from "@/types/gita";
 import { actions, DAILY_GOAL, useAppState, useHydrated, useToday } from "@/lib/store";
-import { activeStreak, dayNumber } from "@/lib/streak";
+import { activeStreak, dayNumber, lastSevenDays } from "@/lib/streak";
 import { shlokPath } from "@/lib/paths";
+import { toDeva } from "@/lib/devanagari";
+import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
+import { Diya, Frame } from "@/components/ui/Brand";
+import { InstallCard } from "@/components/pwa/InstallCard";
 
-function Stat({ value, label }: { value: string | number; label: string }) {
-  return (
-    <div className="rounded-2xl bg-night-2 p-4 text-center ring-1 ring-white/10">
-      <p className="text-2xl font-bold tabular-nums">{value}</p>
-      <p className="mt-1 text-xs text-cream/55">{label}</p>
-    </div>
-  );
-}
+const WEEKDAY = ["Ra", "So", "Ma", "Bu", "Gu", "Shu", "Sha"];
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 py-3">
+    <label className="flex cursor-pointer items-center justify-between gap-4 py-3.5">
       <span>
-        <span className="block text-sm font-medium">{label}</span>
-        {hint && <span className="block text-xs text-cream/50">{hint}</span>}
+        <span className="block font-medium">{label}</span>
+        {hint && <span className="block text-sm text-muted">{hint}</span>}
       </span>
       <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       <span
         aria-hidden
-        className="relative h-7 w-12 shrink-0 rounded-full bg-white/15 transition peer-checked:bg-saffron peer-focus-visible:ring-2 peer-focus-visible:ring-saffron after:absolute after:top-1 after:left-1 after:size-5 after:rounded-full after:bg-cream after:transition peer-checked:after:translate-x-5"
+        className="relative h-7 w-12 shrink-0 rounded-full border border-line bg-surface-2 transition peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent/50 after:absolute after:top-[3px] after:left-[3px] after:size-5 after:rounded-full after:bg-surface after:shadow after:transition peer-checked:after:translate-x-5"
       />
     </label>
+  );
+}
+
+const THEMES: { value: ThemePref; label: string; icon: typeof Sun }[] = [
+  { value: "light", label: "Kaagaz", icon: Sun },
+  { value: "dark", label: "Raat", icon: Moon },
+  { value: "system", label: "Phone jaisa", icon: Monitor },
+];
+
+function ThemePicker() {
+  const pref = useThemePref();
+  return (
+    <div className="py-3.5">
+      <p className="font-medium">Theme</p>
+      <div role="radiogroup" aria-label="Theme" className="mt-2.5 grid grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1">
+        {THEMES.map(({ value, label, icon: Icon }) => {
+          const on = pref === value;
+          return (
+            <button
+              key={value}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => setThemePref(value)}
+              className={`flex items-center justify-center gap-1.5 rounded-full py-2 text-sm font-semibold transition ${
+                on ? "bg-surface text-ink shadow-sm" : "text-muted hover:text-ink"
+              }`}
+            >
+              <Icon size={15} aria-hidden /> {label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
   );
 }
 
@@ -38,71 +69,111 @@ export function MyJourney({ all }: { all: Shlok[] }) {
   const today = useToday();
 
   const streak = today ? activeStreak(state.streak, today) : 0;
+  const week = today ? lastSevenDays(state.streak, today) : [];
   const todayCount = today && state.today.day === today ? state.today.ids.length : 0;
-  const goalPct = Math.min(100, Math.round((todayCount / DAILY_GOAL) * 100));
   const daily = today ? all[dayNumber(today) % all.length] : undefined;
+  const readCount = hydrated ? state.readIds.length : 0;
 
   return (
-    <div className="space-y-6 px-4 pb-10">
+    <div className="space-y-8 px-5 pt-5 pb-12">
       {/* Aaj ka shlok */}
-      <Link
-        href={daily ? shlokPath(daily) : "/"}
-        className="card-glow block rounded-3xl p-5 ring-1 ring-saffron/30"
-        aria-label="Aaj ka shlok kholo"
-      >
-        <p className="flex items-center gap-1.5 text-xs font-semibold tracking-wider text-saffron uppercase">
-          <Sparkles size={14} aria-hidden /> Aaj ka shlok {daily && `· ${daily.id}`}
+      <Link href={daily ? shlokPath(daily) : "/"} className="group relative block rounded-sm bg-surface px-6 py-7 shadow-[0_1px_0_var(--line)]">
+        <Frame inset={6} />
+        <p className="eyebrow relative text-accent">Aaj ka shlok {daily && <span className="font-sanskrit tracking-normal normal-case">· {toDeva(daily.id)}</span>}</p>
+        <p lang="sa" className="font-sanskrit relative mt-3 min-h-8 text-[1.05rem] leading-relaxed text-ink/80">
+          {daily?.sanskrit[0]}
         </p>
-        <p className="mt-2 min-h-14 text-lg font-semibold leading-snug">{daily?.lesson ?? " "}</p>
-        <p className="mt-3 text-sm text-saffron">Padho →</p>
+        <p className="relative mt-2 min-h-16 font-display text-[1.45rem] leading-tight">{daily?.lesson}</p>
+        <p className="relative mt-4 flex items-center gap-1 text-sm font-semibold text-accent">
+          Padho <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" aria-hidden />
+        </p>
       </Link>
 
-      {/* Quick links */}
-      <div className="grid grid-cols-2 gap-3">
-        <Link href="/saved" className="flex items-center gap-3 rounded-2xl bg-night-2 p-4 ring-1 ring-white/10 hover:ring-saffron/50">
-          <Bookmark size={20} className="text-saffron" aria-hidden />
-          <span className="flex-1">
-            <span className="block text-sm font-semibold">Saved</span>
-            <span className="block text-xs text-cream/50">{hydrated ? state.bookmarks.length : 0} shlok</span>
-          </span>
-          <ChevronRight size={16} className="text-cream/40" aria-hidden />
-        </Link>
-        <Link href="/ask" className="flex items-center gap-3 rounded-2xl bg-night-2 p-4 ring-1 ring-white/10 hover:ring-saffron/50">
-          <MessageCircleHeart size={20} className="text-saffron" aria-hidden />
-          <span className="flex-1">
-            <span className="block text-sm font-semibold">Poochho</span>
-            <span className="block text-xs text-cream/50">AI guide</span>
-          </span>
-          <ChevronRight size={16} className="text-cream/40" aria-hidden />
-        </Link>
-      </div>
-
-      {/* Daily goal */}
-      <section className="rounded-2xl bg-night-2 p-5 ring-1 ring-white/10">
-        <div className="flex items-baseline justify-between">
-          <h2 className="font-semibold">Aaj ka goal</h2>
-          <p className="text-sm tabular-nums text-cream/60">
-            {todayCount}/{DAILY_GOAL} shlok
+      {/* Streak */}
+      <section aria-labelledby="streak-h">
+        <div className="flex items-end justify-between">
+          <div>
+            <h2 id="streak-h" className="eyebrow">
+              Diya jalta rahe
+            </h2>
+            <p className="mt-1 font-display text-4xl leading-none">
+              {streak} <span className="text-xl text-muted">din</span>
+            </p>
+          </div>
+          <p className="text-right text-sm text-muted">
+            Best: <span className="font-semibold text-ink">{hydrated ? state.streak.best : 0}</span> din
           </p>
         </div>
-        <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-          <div className="h-full rounded-full bg-linear-to-r from-saffron-deep to-saffron transition-all" style={{ width: `${goalPct}%` }} />
+        <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Pichhle 7 din">
+          {(week.length ? week : Array.from({ length: 7 }, (_, i) => ({ day: String(i), lit: false }))).map((d, i) => {
+            const label = week.length ? WEEKDAY[new Date(`${d.day}T12:00:00`).getDay()] : "";
+            return (
+              <li key={d.day} className="flex flex-col items-center gap-1">
+                <span className={`grid size-10 place-items-center rounded-full border ${d.lit ? "border-accent/40 bg-accent-soft" : "border-line bg-surface"}`}>
+                  <Diya size={20} lit={d.lit} />
+                </span>
+                <span className={`text-[11px] ${i === 6 ? "font-bold text-ink" : "text-faint"}`}>{i === 6 ? "Aaj" : label}</span>
+              </li>
+            );
+          })}
+        </ol>
+      </section>
+
+      {/* Daily goal: 5 diyas */}
+      <section className="rounded-xl border border-line bg-surface p-5">
+        <div className="flex items-baseline justify-between">
+          <h2 className="font-display text-xl">Aaj ke {DAILY_GOAL} diye</h2>
+          <p className="text-sm tabular-nums text-muted">
+            {Math.min(todayCount, DAILY_GOAL)}/{DAILY_GOAL}
+          </p>
         </div>
-        <p className="mt-2 text-xs text-cream/55">
-          {todayCount >= DAILY_GOAL ? "Goal poora! Aaj ke liye shabaash 🙏" : "Roz 5 shlok — bas 2 minute lagte hain."}
+        <div className="mt-3 flex justify-between" aria-hidden>
+          {Array.from({ length: DAILY_GOAL }, (_, i) => (
+            <Diya key={i} size={34} lit={i < todayCount} />
+          ))}
+        </div>
+        <p className="mt-3 text-sm text-muted">
+          {todayCount >= DAILY_GOAL ? "Aaj ke paanchon diye jal gaye. Shabaash." : "Har shlok padhne pe ek diya jalta hai — bas 2 minute."}
         </p>
       </section>
 
-      <div className="grid grid-cols-3 gap-3">
-        <Stat value={`🔥 ${streak}`} label="Din ki streak" />
-        <Stat value={hydrated ? state.streak.best : 0} label="Best streak" />
-        <Stat value={hydrated ? `${state.readIds.length}/${all.length}` : `0/${all.length}`} label="Shlok padhe" />
-      </div>
+      {/* Numbers + shortcuts */}
+      <section className="grid grid-cols-2 border-y border-line">
+        <div className="py-4 pr-4">
+          <p className="font-display text-3xl leading-none">{readCount}</p>
+          <p className="mt-1 text-sm text-muted">/{all.length} shlok padhe</p>
+        </div>
+        <div className="border-l border-line py-4 pl-4">
+          <p className="font-display text-3xl leading-none">{hydrated ? state.bookmarks.length : 0}</p>
+          <p className="mt-1 text-sm text-muted">shlok saved</p>
+        </div>
+      </section>
+
+      <nav className="-mt-4 divide-y divide-line" aria-label="Shortcuts">
+        {[
+          { href: "/saved" as const, icon: Bookmark, label: "Saved shlok", hint: "Jo dil ko chhoo gaye" },
+          { href: "/ask" as const, icon: MessageCircleQuestion, label: "Gita se poochho", hint: "Apni baat likho, shlok pao" },
+        ].map(({ href, icon: Icon, label, hint }) => (
+          <Link key={href} href={href} className="group flex items-center gap-3 py-3.5">
+            <Icon size={20} className="text-accent" aria-hidden />
+            <span className="flex-1">
+              <span className="block font-medium group-hover:text-accent">{label}</span>
+              <span className="block text-sm text-muted">{hint}</span>
+            </span>
+            <ChevronRight size={18} className="text-faint" aria-hidden />
+          </Link>
+        ))}
+      </nav>
+
+      <InstallCard />
 
       {/* Settings */}
-      <section className="rounded-2xl bg-night-2 px-5 py-2 ring-1 ring-white/10">
-        <h2 className="pt-3 font-semibold">Settings</h2>
-        <div className="divide-y divide-white/10">
+      <section aria-labelledby="settings-h">
+        <h2 id="settings-h" className="eyebrow">
+          Settings
+        </h2>
+        <div className="mt-1 divide-y divide-line">
+          <ThemePicker />
           <Toggle
             label="English lipi (transliteration)"
             hint="Sanskrit ke neeche Roman mein shlok"
@@ -115,22 +186,18 @@ export function MyJourney({ all }: { all: Shlok[] }) {
             checked={state.settings.speakMeaning}
             onChange={(v) => actions.updateSettings({ speakMeaning: v })}
           />
-          <Toggle
-            label="Bada text"
-            checked={state.settings.textSize === "lg"}
-            onChange={(v) => actions.updateSettings({ textSize: v ? "lg" : "md" })}
-          />
+          <Toggle label="Bada text" checked={state.settings.textSize === "lg"} onChange={(v) => actions.updateSettings({ textSize: v ? "lg" : "md" })} />
         </div>
       </section>
 
-      <section className="space-y-2 text-xs leading-relaxed text-cream/45">
+      <section className="space-y-3 border-t border-line pt-6 text-sm leading-relaxed text-muted">
         <p>
-          Sanskrit mool path public domain hai. Hinglish matlab aur lessons Gita Scroll ne khud likhe hain, taaki aaj ke
-          young log aasaani se samajh sakein. Gehri samajh ke liye kisi guru ya praamanik bhashya ko zaroor padhein.
+          Sanskrit mool path public domain hai. Hinglish matlab aur lessons Gita Scroll ne khud likhe hain, taaki aaj ke young log
+          aasaani se samajh sakein. Gehri samajh ke liye kisi guru ya praamanik bhashya ko zaroor padhein.
         </p>
         <button
           type="button"
-          className="text-cream/60 underline underline-offset-4"
+          className="font-medium text-ink underline decoration-line underline-offset-4 hover:decoration-accent"
           onClick={() => {
             if (confirm("Streak aur progress reset karni hai? Saved shlok rahenge.")) actions.resetProgress();
           }}

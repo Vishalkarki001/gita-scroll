@@ -22,7 +22,7 @@ export default async function MoodFeedPage({ params }: PageProps<"/mood/[mood]">
     <ShlokFeed
       shloks={getMoodShloks(mood.id)}
       feedKey={`mood:${mood.id}`}
-      title={`${mood.emoji} ${mood.label}`}
+      title={mood.label}
       subtitle={mood.tagline}
       backHref="/mood"
     />

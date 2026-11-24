@@ -1,21 +1,25 @@
-/* Gita Scroll service worker — offline reading.
- * - Static build assets (/_next/static, icons, fonts): cache-first (they are content-hashed).
- * - Pages: network-first, falling back to the cached copy when offline.
- * Bump VERSION to drop old caches after a breaking change.
+/* Gita Scroll service worker — offline reading + safe updates.
+ * - Static build assets (/_next/static, icons, fonts): cache-first (content-hashed).
+ * - Pages: network-first, falling back to the cached copy, then to /offline.
+ * - A new version waits until the user taps "Refresh" (SKIP_WAITING message).
+ * Bump VERSION when the caching logic changes.
  */
-const VERSION = "v2";
+const VERSION = "v3";
 const STATIC_CACHE = `gita-static-${VERSION}`;
 const PAGE_CACHE = `gita-pages-${VERSION}`;
-const PRECACHE = ["/", "/mood", "/ask", "/chapters", "/saved", "/me"];
+const PRECACHE = ["/", "/offline", "/mood", "/ask", "/chapters", "/saved", "/me"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(PAGE_CACHE)
       .then((cache) => cache.addAll(PRECACHE))
-      .catch(() => undefined)
-      .then(() => self.skipWaiting()),
+      .catch(() => undefined),
   );
+});
+
+self.addEventListener("message", (event) => {
+  if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
 self.addEventListener("activate", (event) => {
@@ -35,7 +39,7 @@ self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin || url.pathname.startsWith("/api/")) return;
 
   if (isStatic(url)) {
     event.respondWith(
@@ -60,7 +64,7 @@ self.addEventListener("fetch", (event) => {
           }
           return res;
         })
-        .catch(async () => (await caches.match(request)) || (await caches.match("/")) || Response.error()),
+        .catch(async () => (await caches.match(request)) || (await caches.match("/offline")) || Response.error()),
     );
   }
 });

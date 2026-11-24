@@ -47,3 +47,21 @@ export function activeStreak(state: StreakState, today: string): number {
 export function dayNumber(today: string): number {
   return daysBetween("2024-01-01", today);
 }
+
+/** "2026-11-24" + 1 → "2026-11-25" (UTC math, so DST never shifts it). */
+export function addDays(day: string, n: number): string {
+  const [y, m, d] = day.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+}
+
+/** Last 7 days (oldest first) with whether each was part of the current streak. */
+export function lastSevenDays(state: StreakState, today: string): { day: string; lit: boolean }[] {
+  const alive = activeStreak(state, today) > 0 && state.lastDay;
+  const start = alive ? addDays(state.lastDay!, -(state.current - 1)) : null;
+  return Array.from({ length: 7 }, (_, i) => {
+    const day = addDays(today, i - 6);
+    const lit = Boolean(alive && start && daysBetween(start, day) >= 0 && daysBetween(day, state.lastDay!) >= 0);
+    return { day, lit };
+  });
+}

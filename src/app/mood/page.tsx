@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { MOODS } from "@/content/moods";
 import { getMoodShloks, moodPath } from "@/lib/gita";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { MoodIcon } from "@/components/ui/MoodIcon";
 
 export const metadata: Metadata = {
   title: "Aaj kaisa feel ho raha hai?",
@@ -11,27 +13,31 @@ export const metadata: Metadata = {
 
 export default function MoodPage() {
   return (
-    <div className="h-full overflow-y-auto">
-      <PageHeader title="Aaj kaisa feel ho raha hai?" subtitle="Mood chuno, Gita jawaab degi" />
-      <ul className="grid grid-cols-2 gap-3 px-4 pb-8">
-        {MOODS.map((m) => {
+    <div className="scroll-area h-full overflow-y-auto">
+      <PageHeader kicker="मनोदशा" title="Aaj mann kaisa hai?" subtitle="Jo feel ho raha hai, wahi chuno — Gita wahin se baat karegi." />
+
+      <ol className="px-5 pt-2 pb-10">
+        {MOODS.map((m, i) => {
           const count = getMoodShloks(m.id).length;
           return (
-            <li key={m.id}>
-              <Link
-                href={moodPath(m.id)}
-                className="flex h-full flex-col gap-2 rounded-2xl bg-night-2 p-4 ring-1 ring-white/10 transition hover:ring-saffron/50 active:scale-[0.98]"
-              >
-                <span className="text-3xl" aria-hidden>
-                  {m.emoji}
+            <li key={m.id} className="fade-up" style={{ animationDelay: `${i * 30}ms` }}>
+              <Link href={moodPath(m.id)} className="group flex items-center gap-4 border-b border-line py-4">
+                <span className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-soft text-accent transition-transform group-active:scale-95">
+                  <MoodIcon mood={m.id} />
                 </span>
-                <span className="font-semibold leading-tight">{m.label}</span>
-                <span className="text-xs text-cream/50">{count} shlok</span>
+                <span className="min-w-0 flex-1">
+                  <span className="block font-display text-[1.2rem] leading-tight group-hover:text-accent">{m.label}</span>
+                  <span className="mt-0.5 line-clamp-2 block text-sm leading-snug text-muted">{m.tagline}</span>
+                </span>
+                <span className="flex shrink-0 items-center gap-0.5 text-xs tabular-nums text-faint">
+                  {count}
+                  <ChevronRight size={16} aria-hidden />
+                </span>
               </Link>
             </li>
           );
         })}
-      </ul>
+      </ol>
     </div>
   );
 }

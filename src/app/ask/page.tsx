@@ -9,8 +9,8 @@ export const metadata: Metadata = {
 
 export default function AskPage() {
   return (
-    <div className="h-full overflow-y-auto">
-      <PageHeader title="Gita se poochho" subtitle="Apni baat likho, Gita raasta dikhayegi" />
+    <div className="scroll-area h-full overflow-y-auto">
+      <PageHeader kicker="प्रश्न" title="Gita se poochho" subtitle="Jo mann mein hai, likh do. Gita raasta dikhayegi." />
       <AskGita />
     </div>
   );

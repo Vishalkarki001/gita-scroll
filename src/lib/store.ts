@@ -26,6 +26,8 @@ export interface AppState {
   /** Last viewed shlok id per feed, so the feed resumes where you left off */
   positions: Record<string, string>;
   settings: Settings;
+  /** Has seen the first-run "swipe up" hint */
+  onboarded: boolean;
 }
 
 export const DAILY_GOAL = 5;
@@ -39,6 +41,7 @@ const DEFAULT_STATE: AppState = {
   today: { day: "", ids: [] },
   positions: {},
   settings: { showTransliteration: false, speakMeaning: true, textSize: "md" },
+  onboarded: false,
 };
 
 let state: AppState = DEFAULT_STATE;
@@ -168,7 +171,11 @@ export const actions = {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
   },
 
+  markOnboarded() {
+    setState((s) => (s.onboarded ? s : { ...s, onboarded: true }));
+  },
+
   resetProgress() {
-    setState((s) => ({ ...DEFAULT_STATE, bookmarks: s.bookmarks, settings: s.settings }));
+    setState((s) => ({ ...DEFAULT_STATE, bookmarks: s.bookmarks, settings: s.settings, onboarded: true }));
   },
 };

@@ -2,9 +2,10 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import type { Shlok } from "@/types/gita";
 import { shlokPath } from "@/lib/paths";
+import { toDeva } from "@/lib/devanagari";
 
 interface Props {
   shlok: Shlok;
@@ -25,36 +26,39 @@ export function MeaningSheet({ shlok, speakerName, onClose }: Props) {
 
   return (
     <div className="fixed inset-0 z-50 mx-auto flex max-w-md items-end" role="dialog" aria-modal="true" aria-labelledby={`meaning-${shlok.id}`}>
-      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-black/60" onClick={onClose} />
-      <div className="sheet-enter pb-safe relative max-h-[80dvh] w-full overflow-y-auto rounded-t-3xl bg-night-2 p-6 ring-1 ring-white/10">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-white/20" />
-        <div className="flex items-start justify-between gap-4">
+      <button type="button" aria-label="Band karo" className="absolute inset-0 bg-ink/45" onClick={onClose} />
+      <div className="sheet-enter paper pb-safe scroll-area relative max-h-[82dvh] w-full overflow-y-auto rounded-t-2xl border-t border-line px-6 pt-3 pb-6">
+        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
+        <div className="relative flex items-start justify-between gap-4">
           <div>
-            <p className="text-xs font-semibold tracking-widest text-saffron uppercase">
-              Adhyay {shlok.chapter} · Shlok {shlok.verse}
+            <p lang="sa" className="font-sanskrit text-sm text-accent">
+              अध्याय {toDeva(shlok.chapter)} · श्लोक {toDeva(shlok.verse)}
             </p>
-            <h2 id={`meaning-${shlok.id}`} className="mt-1 text-lg font-semibold">
+            <h2 id={`meaning-${shlok.id}`} className="mt-1 font-display text-2xl leading-tight">
               {speakerName} kehte hain
             </h2>
           </div>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label="Band karo" className="rounded-full p-2 text-cream/70 hover:bg-white/10">
+          <button ref={closeRef} type="button" onClick={onClose} aria-label="Band karo" className="-mr-2 rounded-full p-2 text-muted hover:bg-surface-2">
             <X size={20} aria-hidden />
           </button>
         </div>
 
-        <p className="mt-4 text-[0.95rem] leading-relaxed text-cream/90">{shlok.meaning}</p>
+        <p className="relative mt-4 text-[1.02rem] leading-relaxed text-ink">{shlok.meaning}</p>
 
-        <div className="mt-5 rounded-2xl bg-saffron/10 p-4 ring-1 ring-saffron/25">
-          <p className="text-xs font-semibold tracking-wider text-saffron uppercase">Aaj ki life mein</p>
-          <p className="mt-1 font-medium">{shlok.lesson}</p>
+        <div className="relative mt-5 border-l-2 border-accent pl-4">
+          <p className="eyebrow">Aaj ki life mein</p>
+          <p className="mt-1 font-display text-xl leading-snug">{shlok.lesson}</p>
         </div>
 
-        <p lang="sa-Latn" className="mt-5 text-sm leading-relaxed text-cream/55 italic">
+        <p lang="sa-Latn" className="relative mt-5 text-sm leading-relaxed text-muted italic">
           {shlok.transliteration.join(" / ")}
         </p>
 
-        <Link href={shlokPath(shlok)} className="mt-6 block text-center text-sm font-medium text-saffron underline-offset-4 hover:underline">
-          Is shlok ka page kholo →
+        <Link
+          href={shlokPath(shlok)}
+          className="relative mt-6 flex items-center justify-center gap-1.5 border-t border-line pt-4 text-sm font-semibold text-accent"
+        >
+          Is shlok ka poora page <ArrowRight size={15} aria-hidden />
         </Link>
       </div>
     </div>

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { Bookmark, Info, Loader2, Share2, Square, Volume2 } from "lucide-react";
+import { BookOpenText, Bookmark, Loader2, Share2, Square, Volume2 } from "lucide-react";
 import type { Shlok } from "@/types/gita";
 import { actions, useAppState } from "@/lib/store";
 import { isSpeechSupported, speakShlok, stopSpeaking } from "@/lib/speech";
@@ -18,18 +18,19 @@ interface Props {
   showDetailsLink?: boolean;
 }
 
+const circle =
+  "grid size-11 place-items-center rounded-full border border-line bg-surface/85 text-ink shadow-[0_1px_0_var(--line)] backdrop-blur-sm transition-colors group-hover:border-accent/50";
+
 function ActionButton({
   label,
   onClick,
   pressed,
   children,
-  layout,
 }: {
   label: string;
   onClick: () => void;
   pressed?: boolean;
   children: React.ReactNode;
-  layout: "rail" | "row";
 }) {
   return (
     <button
@@ -37,13 +38,9 @@ function ActionButton({
       onClick={onClick}
       aria-label={label}
       aria-pressed={pressed}
-      className={`flex flex-col items-center gap-1 text-[11px] font-medium text-cream/80 active:scale-90 transition-transform ${
-        layout === "row" ? "min-w-16" : ""
-      }`}
+      className="group flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-muted transition-transform active:scale-90"
     >
-      <span className="grid size-12 place-items-center rounded-full bg-white/8 backdrop-blur-md ring-1 ring-white/10">
-        {children}
-      </span>
+      <span className={circle}>{children}</span>
       {label}
     </button>
   );
@@ -57,9 +54,7 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!active && playing) {
-      stopSpeaking();
-    }
+    if (!active && playing) stopSpeaking();
   }, [active, playing]);
 
   useEffect(() => {
@@ -88,8 +83,8 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
     setSharing(true);
     try {
       const result = await shareShlokImage(shlok, speakerName, `${window.location.origin}${shlokPath(shlok)}`);
-      if (result === "downloaded") setToast("Image download ho gayi — status pe lagao!");
-      if (result === "shared") setToast("Share ho gaya 🙏");
+      if (result === "downloaded") setToast("Image save ho gayi — status pe lagao");
+      if (result === "shared") setToast("Share ho gaya");
     } catch {
       setToast("Image nahi ban paayi, dobara try karo");
     } finally {
@@ -99,43 +94,34 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
 
   function onSave() {
     actions.toggleBookmark(shlok.id);
-    setToast(saved ? "Saved se hata diya" : "Saved mein add ho gaya");
+    setToast(saved ? "Saved se hata diya" : "Saved mein rakh liya");
   }
 
   return (
-    <div className={`relative ${layout === "rail" ? "flex flex-col gap-4" : "flex justify-center gap-6"}`}>
-      <ActionButton label={saved ? "Saved" : "Save"} onClick={onSave} pressed={saved} layout={layout}>
-        <Bookmark
-          key={String(saved)}
-          size={22}
-          className={saved ? "pop fill-saffron text-saffron" : ""}
-          aria-hidden
-        />
+    <div className={`relative ${layout === "rail" ? "flex flex-col gap-3.5" : "flex justify-center gap-5"}`}>
+      <ActionButton label={saved ? "Saved" : "Save"} onClick={onSave} pressed={saved}>
+        <Bookmark key={String(saved)} size={19} strokeWidth={1.8} className={saved ? "pop fill-accent text-accent" : ""} aria-hidden />
       </ActionButton>
-      <ActionButton label={playing ? "Stop" : "Suno"} onClick={onListen} pressed={playing} layout={layout}>
-        {playing ? <Square size={18} className="fill-cream" aria-hidden /> : <Volume2 size={22} aria-hidden />}
+      <ActionButton label={playing ? "Roko" : "Suno"} onClick={onListen} pressed={playing}>
+        {playing ? <Square size={15} className="fill-accent text-accent" aria-hidden /> : <Volume2 size={19} strokeWidth={1.8} aria-hidden />}
       </ActionButton>
-      <ActionButton label="Share" onClick={onShare} layout={layout}>
-        {sharing ? <Loader2 size={22} className="animate-spin" aria-hidden /> : <Share2 size={22} aria-hidden />}
+      <ActionButton label="Share" onClick={onShare}>
+        {sharing ? <Loader2 size={19} className="animate-spin" aria-hidden /> : <Share2 size={19} strokeWidth={1.8} aria-hidden />}
       </ActionButton>
       {showDetailsLink && (
-        <Link
-          href={shlokPath(shlok)}
-          aria-label="Poora matlab"
-          className="flex flex-col items-center gap-1 text-[11px] font-medium text-cream/80"
-        >
-          <span className="grid size-12 place-items-center rounded-full bg-white/8 backdrop-blur-md ring-1 ring-white/10">
-            <Info size={22} aria-hidden />
+        <Link href={shlokPath(shlok)} aria-label="Shlok ka poora page" className="group flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-muted">
+          <span className={circle}>
+            <BookOpenText size={19} strokeWidth={1.8} aria-hidden />
           </span>
-          Detail
+          Page
         </Link>
       )}
 
       {toast && (
         <p
           role="status"
-          className={`pointer-events-none absolute z-20 w-max max-w-64 rounded-full bg-cream px-4 py-2 text-xs font-medium text-night shadow-lg ${
-            layout === "rail" ? "right-full top-1/2 mr-3 -translate-y-1/2" : "bottom-full left-1/2 mb-3 -translate-x-1/2"
+          className={`fade-up pointer-events-none absolute z-20 w-max max-w-60 rounded-md bg-ink px-3.5 py-2 text-xs font-medium text-surface shadow-lg ${
+            layout === "rail" ? "top-1/2 right-full mr-3 -translate-y-1/2" : "bottom-full left-1/2 mb-3 -translate-x-1/2"
           }`}
         >
           {toast}

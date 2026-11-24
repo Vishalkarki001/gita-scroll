@@ -6,24 +6,33 @@ import { StreakChip } from "./StreakChip";
 interface Props {
   title: string;
   subtitle?: string;
+  /** Small Devanagari/label line above the title */
+  kicker?: string;
   backHref?: Route;
 }
 
-/** Header for normal (non-reel) pages. */
-export function PageHeader({ title, subtitle, backHref }: Props) {
+/** Header for normal (non-reel) pages — big display title, like a book's chapter opener. */
+export function PageHeader({ title, subtitle, kicker, backHref }: Props) {
   return (
-    <header className="pt-safe sticky top-0 z-10 bg-night/90 backdrop-blur-md">
-      <div className="flex items-center gap-3 px-4 py-4">
+    <header className="pt-safe sticky top-0 z-20 border-b border-line/70 bg-bg/92 backdrop-blur-md">
+      <div className="flex items-end gap-3 px-5 pt-4 pb-3.5">
         {backHref && (
-          <Link href={backHref} aria-label="Wapas" className="-ml-1 rounded-full p-2 hover:bg-white/10">
+          <Link href={backHref} aria-label="Wapas" className="-ml-2 mb-0.5 self-center rounded-full p-2 hover:bg-surface-2">
             <ArrowLeft size={20} aria-hidden />
           </Link>
         )}
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-semibold leading-tight">{title}</h1>
-          {subtitle && <p className="mt-0.5 text-sm text-cream/60">{subtitle}</p>}
+          {kicker && (
+            <p lang="sa" className="font-sanskrit text-sm text-accent">
+              {kicker}
+            </p>
+          )}
+          <h1 className="font-display text-[1.7rem] leading-[1.1]">{title}</h1>
+          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
         </div>
-        <StreakChip />
+        <div className="mb-1 self-center">
+          <StreakChip />
+        </div>
       </div>
     </header>
   );

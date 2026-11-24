@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import { chapterPath, getAllShloks, getChapter, getNeighbours, getShlok, SPEAKER_NAMES, shlokPath } from "@/lib/gita";
 import { MOODS } from "@/content/moods";
 import { moodPath } from "@/lib/paths";
+import { toDeva } from "@/lib/devanagari";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ShlokText } from "@/components/shlok/ShlokText";
 import { ShlokActions } from "@/components/shlok/ShlokActions";
+import { Frame, Ornament } from "@/components/ui/Brand";
+import { MoodIcon } from "@/components/ui/MoodIcon";
 
 export function generateStaticParams() {
   return getAllShloks().map((s) => ({ chapter: String(s.chapter), verse: String(s.verse) }));
@@ -38,41 +41,53 @@ export default async function ShlokPage({ params }: PageProps<"/shlok/[chapter]/
   const moods = MOODS.filter((m) => shlok.moods?.includes(m.id));
 
   return (
-    <div className="h-full overflow-y-auto">
+    <div className="scroll-area h-full overflow-y-auto">
       <PageHeader
-        title={`Shlok ${shlok.id}`}
-        subtitle={chapter ? `Adhyay ${chapter.number} · ${chapter.nameRoman}` : undefined}
+        kicker={`अध्याय ${toDeva(shlok.chapter)} · श्लोक ${toDeva(shlok.verse)}`}
+        title={chapter?.nameRoman ?? `Adhyay ${shlok.chapter}`}
         backHref={chapterPath(shlok.chapter)}
       />
 
-      <article className="px-5 pb-10">
-        <section className="card-glow rounded-3xl px-5 py-8 ring-1 ring-white/10">
-          <p className="mb-5 text-center text-xs font-medium text-cream/60">{speakerName} uvacha</p>
-          <ShlokText shlok={shlok} showTransliteration size="lg" />
+      <article className="pb-12">
+        {/* The verse, framed like a manuscript page */}
+        <section className="relative mx-4 mt-5 rounded-sm bg-surface px-6 py-10 shadow-[0_1px_0_var(--line),0_12px_30px_-18px_rgb(0_0_0/0.35)]">
+          <Frame inset={8} />
+          <p className="relative mb-5 text-center text-xs tracking-wide text-muted">
+            {speakerName} uvācha
+            {shlok.highlight && <span className="ml-2 text-gold">✦ Prasiddh</span>}
+          </p>
+          <ShlokText shlok={shlok} showTransliteration size="lg" className="relative" />
         </section>
 
-        <div className="mt-6">
+        <div className="mt-6 px-5">
           <ShlokActions shlok={shlok} speakerName={speakerName} layout="row" showDetailsLink={false} />
         </div>
 
-        <section className="mt-8 rounded-2xl bg-saffron/10 p-5 ring-1 ring-saffron/25">
-          <h2 className="text-xs font-semibold tracking-wider text-saffron uppercase">Aaj ki life mein</h2>
-          <p className="mt-2 text-lg font-semibold leading-snug">{shlok.lesson}</p>
+        <Ornament className="mx-auto mt-8 text-accent/70" />
+
+        <section className="px-6 pt-6">
+          <h2 className="eyebrow">Aaj ki life mein</h2>
+          <p className="mt-2 font-display text-[1.75rem] leading-[1.15] text-balance">{shlok.lesson}</p>
         </section>
 
-        <section className="mt-6">
-          <h2 className="text-xs font-semibold tracking-wider text-cream/50 uppercase">Matlab</h2>
-          <p className="mt-2 leading-relaxed text-cream/90">{shlok.meaning}</p>
+        <section className="px-6 pt-7">
+          <h2 className="eyebrow">Matlab</h2>
+          <p className="mt-2 text-[1.05rem] leading-relaxed first-letter:float-left first-letter:mr-1 first-letter:font-display first-letter:text-5xl first-letter:leading-[0.85] first-letter:text-accent">
+            {shlok.meaning}
+          </p>
         </section>
 
         {moods.length > 0 && (
-          <section className="mt-6">
-            <h2 className="text-xs font-semibold tracking-wider text-cream/50 uppercase">Kab padhein</h2>
-            <ul className="mt-2 flex flex-wrap gap-2">
+          <section className="px-6 pt-8">
+            <h2 className="eyebrow">Kab padhein</h2>
+            <ul className="mt-3 flex flex-wrap gap-2">
               {moods.map((m) => (
                 <li key={m.id}>
-                  <Link href={moodPath(m.id)} className="inline-flex items-center gap-1 rounded-full bg-white/8 px-3 py-1.5 text-sm ring-1 ring-white/10 hover:ring-saffron/50">
-                    <span aria-hidden>{m.emoji}</span> {m.label}
+                  <Link
+                    href={moodPath(m.id)}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm hover:border-accent/50"
+                  >
+                    <MoodIcon mood={m.id} size={15} className="text-accent" /> {m.label}
                   </Link>
                 </li>
               ))}
@@ -80,17 +95,23 @@ export default async function ShlokPage({ params }: PageProps<"/shlok/[chapter]/
           </section>
         )}
 
-        <nav aria-label="Shlok navigation" className="mt-10 grid grid-cols-2 gap-3">
+        <nav aria-label="Pichhla aur agla shlok" className="mx-5 mt-10 grid grid-cols-2 border-y border-line">
           {prev ? (
-            <Link href={shlokPath(prev)} className="flex items-center gap-1 rounded-2xl bg-night-2 p-4 text-sm ring-1 ring-white/10">
-              <ChevronLeft size={18} aria-hidden /> Shlok {prev.id}
+            <Link href={shlokPath(prev)} className="flex flex-col gap-0.5 py-4 pr-3 hover:text-accent">
+              <span className="flex items-center gap-1 text-xs text-muted">
+                <ArrowLeft size={13} aria-hidden /> Pichhla
+              </span>
+              <span className="font-display text-lg">{prev.id}</span>
             </Link>
           ) : (
             <span />
           )}
           {next && (
-            <Link href={shlokPath(next)} className="flex items-center justify-end gap-1 rounded-2xl bg-night-2 p-4 text-sm ring-1 ring-white/10">
-              Shlok {next.id} <ChevronRight size={18} aria-hidden />
+            <Link href={shlokPath(next)} className="flex flex-col items-end gap-0.5 border-l border-line py-4 pl-3 hover:text-accent">
+              <span className="flex items-center gap-1 text-xs text-muted">
+                Agla <ArrowRight size={13} aria-hidden />
+              </span>
+              <span className="font-display text-lg">{next.id}</span>
             </Link>
           )}
         </nav>
