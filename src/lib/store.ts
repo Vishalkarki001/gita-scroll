@@ -1,0 +1,174 @@
+"use client";
+
+import { useSyncExternalStore } from "react";
+import { EMPTY_STREAK, registerActivity, toDayKey, type StreakState } from "./streak";
+
+/**
+ * Tiny client store persisted to localStorage (no account needed for the MVP).
+ * Shaped so it can later sync to a database table per user.
+ */
+
+export interface Settings {
+  showTransliteration: boolean;
+  /** Read the Hinglish meaning aloud after the Sanskrit */
+  speakMeaning: boolean;
+  textSize: "md" | "lg";
+}
+
+export interface AppState {
+  version: 1;
+  bookmarks: string[];
+  /** Unique shlok ids the user has read at least once */
+  readIds: string[];
+  streak: StreakState;
+  /** Distinct shloks read today, for the daily goal */
+  today: { day: string; ids: string[] };
+  /** Last viewed shlok id per feed, so the feed resumes where you left off */
+  positions: Record<string, string>;
+  settings: Settings;
+}
+
+export const DAILY_GOAL = 5;
+const KEY = "gita-scroll:v1";
+
+const DEFAULT_STATE: AppState = {
+  version: 1,
+  bookmarks: [],
+  readIds: [],
+  streak: EMPTY_STREAK,
+  today: { day: "", ids: [] },
+  positions: {},
+  settings: { showTransliteration: false, speakMeaning: true, textSize: "md" },
+};
+
+let state: AppState = DEFAULT_STATE;
+let loaded = false;
+const listeners = new Set<() => void>();
+
+function load(): AppState {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return DEFAULT_STATE;
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    return {
+      ...DEFAULT_STATE,
+      ...parsed,
+      settings: { ...DEFAULT_STATE.settings, ...parsed.settings },
+      version: 1,
+    };
+  } catch {
+    return DEFAULT_STATE;
+  }
+}
+
+function ensureLoaded() {
+  if (!loaded && typeof window !== "undefined") {
+    state = load();
+    loaded = true;
+  }
+}
+
+function emit() {
+  for (const l of listeners) l();
+}
+
+function setState(update: (s: AppState) => AppState) {
+  ensureLoaded();
+  const next = update(state);
+  if (next === state) return;
+  state = next;
+  try {
+    localStorage.setItem(KEY, JSON.stringify(state));
+  } catch {
+    // Storage full or blocked (private mode) — keep working in memory.
+  }
+  emit();
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const onStorage = (e: StorageEvent) => {
+    if (e.key === KEY) {
+      state = load();
+      emit();
+    }
+  };
+  window.addEventListener("storage", onStorage);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", onStorage);
+  };
+}
+
+function getSnapshot() {
+  ensureLoaded();
+  return state;
+}
+
+function getServerSnapshot() {
+  return DEFAULT_STATE;
+}
+
+export function useAppState(): AppState {
+  return useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+}
+
+/** True after hydration — use to avoid flashing default values for stored data. */
+export function useHydrated(): boolean {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+}
+const noopSubscribe = () => () => {};
+
+/**
+ * Today's local day key on the client, null while prerendering/hydrating.
+ * (Reading the clock during render would freeze the date into the static page.)
+ */
+export function useToday(): string | null {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => toDayKey(new Date()),
+    () => null,
+  );
+}
+
+// ---------- actions ----------
+
+export const actions = {
+  toggleBookmark(id: string) {
+    setState((s) => ({
+      ...s,
+      bookmarks: s.bookmarks.includes(id) ? s.bookmarks.filter((b) => b !== id) : [id, ...s.bookmarks],
+    }));
+  },
+
+  /** Called when a shlok card has been on screen long enough to count as read. */
+  markRead(id: string) {
+    setState((s) => {
+      const day = toDayKey(new Date());
+      const todayIds = s.today.day === day ? s.today.ids : [];
+      if (todayIds.includes(id)) return s;
+      return {
+        ...s,
+        readIds: s.readIds.includes(id) ? s.readIds : [...s.readIds, id],
+        streak: registerActivity(s.streak, day),
+        today: { day, ids: [...todayIds, id] },
+      };
+    });
+  },
+
+  savePosition(feedKey: string, id: string) {
+    setState((s) => (s.positions[feedKey] === id ? s : { ...s, positions: { ...s.positions, [feedKey]: id } }));
+  },
+
+  updateSettings(patch: Partial<Settings>) {
+    setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+  },
+
+  resetProgress() {
+    setState((s) => ({ ...DEFAULT_STATE, bookmarks: s.bookmarks, settings: s.settings }));
+  },
+};
