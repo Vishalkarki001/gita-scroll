@@ -107,7 +107,13 @@ function ornament(ctx: CanvasRenderingContext2D, y: number) {
   ctx.fill();
 }
 
-export async function renderShareCard(shlok: Shlok, speakerName: string): Promise<Blob> {
+/** Card text in the reader's language: header "Adhyay 2 · Shlok 47 · Shri Krishna uvācha", footer "Roz ek shlok". */
+export interface ShareCardLabels {
+  header: string;
+  footer: string;
+}
+
+export async function renderShareCard(shlok: Shlok, labels: ShareCardLabels): Promise<Blob> {
   const sa = sanskritFont.style.fontFamily;
   const ui = uiFont.style.fontFamily;
   const disp = displayFont.style.fontFamily;
@@ -136,7 +142,7 @@ export async function renderShareCard(shlok: Shlok, speakerName: string): Promis
   ctx.fillText("॥ श्रीमद्भगवद्गीता ॥", W / 2, 150);
   ctx.fillStyle = MUTED;
   ctx.font = `400 34px ${ui}`;
-  ctx.fillText(`Adhyay ${shlok.chapter} · Shlok ${shlok.verse} · ${speakerName} uvācha`, W / 2, 222);
+  ctx.fillText(labels.header, W / 2, 222);
 
   // Measure blocks
   ctx.font = `58px ${sa}`;
@@ -221,7 +227,7 @@ export async function renderShareCard(shlok: Shlok, speakerName: string): Promis
   ctx.textAlign = "center";
   ctx.fillStyle = GOLD;
   ctx.font = `600 30px ${ui}`;
-  ctx.fillText(`Roz ek shlok · ${window.location.host}`, W / 2, fy + 78);
+  ctx.fillText(`${labels.footer} · ${window.location.host}`, W / 2, fy + 78);
 
   return new Promise((resolve, reject) =>
     canvas.toBlob((b) => (b ? resolve(b) : reject(new Error("Could not create image"))), "image/png"),
@@ -234,10 +240,10 @@ export async function renderShareCard(shlok: Shlok, speakerName: string): Promis
  */
 export async function shareShlokImage(
   shlok: Shlok,
-  speakerName: string,
+  labels: ShareCardLabels,
   url: string,
 ): Promise<"shared" | "downloaded" | "cancelled"> {
-  const blob = await renderShareCard(shlok, speakerName);
+  const blob = await renderShareCard(shlok, labels);
   const file = new File([blob], `gita-${shlok.chapter}-${shlok.verse}.png`, { type: "image/png" });
   const text = `"${shlok.lesson}" — Bhagavad Gita ${shlok.id}\n${url}`;
 

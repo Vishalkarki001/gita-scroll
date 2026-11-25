@@ -36,16 +36,22 @@ function utter(text: string, langs: string[], rate: number): SpeechSynthesisUtte
 export interface SpeakParts {
   sanskrit: string[];
   meaning?: string;
+  /** BCP-47 language of the meaning: "en-IN" for English/Hinglish text, "hi-IN" for Hindi. */
+  meaningLang?: string;
 }
 
 /** Speaks the shlok (and optionally its meaning). Resolves when finished or stopped. */
-export function speakShlok({ sanskrit, meaning }: SpeakParts): Promise<void> {
+export function speakShlok({ sanskrit, meaning, meaningLang = "en-IN" }: SpeakParts): Promise<void> {
   if (!isSpeechSupported()) return Promise.resolve();
   const synth = window.speechSynthesis;
   synth.cancel();
 
   const parts = [utter(sanskrit.join(" "), ["hi-IN", "sa-IN", "mr-IN"], 0.8)];
-  if (meaning) parts.push(utter(meaning, ["en-IN", "hi-IN", "en-GB", "en-US"], 0.95));
+  if (meaning) {
+    // Hindi meanings need a Hindi voice; English and Hinglish (Roman script) read best with an Indian-English voice.
+    const voices = meaningLang.startsWith("hi") ? ["hi-IN"] : ["en-IN", "hi-IN", "en-GB", "en-US"];
+    parts.push(utter(meaning, voices, 0.95));
+  }
 
   return new Promise((resolve) => {
     const last = parts[parts.length - 1];

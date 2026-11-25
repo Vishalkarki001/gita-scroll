@@ -32,6 +32,15 @@ export interface Explanation {
   highlight?: boolean;
 }
 
+/**
+ * A verse's meaning + lesson in another app language (src/content/translations/{en,hi}/).
+ * Moods and highlight come from the Hinglish explanation, so they stay the same in every language.
+ */
+export interface Translation {
+  meaning: string;
+  lesson: string;
+}
+
 export interface Shlok extends SanskritVerse, Explanation {
   /** Stable id, e.g. "2.47" */
   id: string;

@@ -3,10 +3,13 @@
 import type { Route } from "next";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronUp } from "lucide-react";
+import { ChevronUp, RotateCcw } from "lucide-react";
 import type { Shlok } from "@/types/gita";
 import { actions, useAppState, useHydrated } from "@/lib/store";
-import { Diya, Ornament } from "@/components/ui/Brand";
+import { loadShlokIds, useShlokLookup } from "@/lib/content-client";
+import { fmt } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
+import { Diya, Frame, Ornament } from "@/components/ui/Brand";
 import { ShlokCard } from "./ShlokCard";
 import { FeedHeader } from "./FeedHeader";
 
@@ -14,9 +17,14 @@ import { FeedHeader } from "./FeedHeader";
 const READ_AFTER_MS = 1500;
 /** Only cards this close to the active one are fully rendered (keeps 700+ verses fast). */
 const RENDER_WINDOW = 3;
+/** Content is fetched a little further ahead than it is rendered, so swiping never waits. */
+const LOAD_AHEAD = 6;
 
 interface Props {
-  shloks: Shlok[];
+  /** Shlok ids in feed order, e.g. ["2.47", "18.66", …] */
+  ids: readonly string[];
+  /** The first few shloks, rendered on the server; the rest load per adhyay on demand. */
+  initial?: readonly Shlok[];
   /** Used to remember the scroll position, e.g. "for-you", "mood:stress" */
   feedKey: string;
   title: string;
@@ -28,12 +36,16 @@ interface Props {
   resume?: boolean;
 }
 
-export function ShlokFeed({ shloks, feedKey, title, subtitle, backHref, brand, resume = true }: Props) {
+export function ShlokFeed({ ids, initial, feedKey, title, subtitle, backHref, brand, resume = true }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const restoredRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const { settings, positions, onboarded } = useAppState();
   const hydrated = useHydrated();
+  const { lang, t, href } = useI18n();
+  const getShlok = useShlokLookup(lang, initial);
 
   // Restore position once the stored state is available.
   useEffect(() => {
@@ -41,10 +53,22 @@ export function ShlokFeed({ shloks, feedKey, title, subtitle, backHref, brand, r
     restoredRef.current = true;
     if (!resume) return;
     const savedId = positions[feedKey];
-    const idx = savedId ? shloks.findIndex((s) => s.id === savedId) : -1;
+    const idx = savedId ? ids.indexOf(savedId) : -1;
     const el = containerRef.current;
     if (idx > 0 && el) el.scrollTo({ top: idx * el.clientHeight, behavior: "instant" });
-  }, [hydrated, resume, positions, feedKey, shloks]);
+  }, [hydrated, resume, positions, feedKey, ids]);
+
+  // Fetch the adhyay files for the cards around the active one.
+  useEffect(() => {
+    const near = ids.slice(Math.max(0, activeIndex - RENDER_WINDOW), activeIndex + LOAD_AHEAD + 1);
+    let cancelled = false;
+    loadShlokIds(near, lang).then((ok) => {
+      if (!cancelled) setLoadFailed(!ok);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [ids, activeIndex, retry, lang]);
 
   // Track which card is on screen.
   useEffect(() => {
@@ -60,17 +84,19 @@ export function ShlokFeed({ shloks, feedKey, title, subtitle, backHref, brand, r
     );
     root.querySelectorAll("[data-index]").forEach((el) => observer.observe(el));
     return () => observer.disconnect();
-  }, [shloks.length]);
+  }, [ids.length]);
 
   // Save position + count as read after a short dwell; first swipe ends onboarding.
-  const active = shloks[activeIndex];
+  const activeId = ids[activeIndex];
+  const activeLoaded = activeId !== undefined && getShlok(activeId) !== undefined;
   useEffect(() => {
-    if (!active || !restoredRef.current) return;
-    if (resume) actions.savePosition(feedKey, active.id);
+    if (!activeId || !restoredRef.current) return;
+    if (resume) actions.savePosition(feedKey, activeId);
     if (activeIndex > 0) actions.markOnboarded();
-    const t = setTimeout(() => actions.markRead(active.id), READ_AFTER_MS);
+    if (!activeLoaded) return;
+    const t = setTimeout(() => actions.markRead(activeId), READ_AFTER_MS);
     return () => clearTimeout(t);
-  }, [active, activeIndex, feedKey, resume]);
+  }, [activeId, activeLoaded, activeIndex, feedKey, resume]);
 
   // Keyboard: ↑/↓ or j/k on desktop.
   useEffect(() => {
@@ -89,7 +115,7 @@ export function ShlokFeed({ shloks, feedKey, title, subtitle, backHref, brand, r
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  const showHint = hydrated && !onboarded && activeIndex === 0 && shloks.length > 1;
+  const showHint = hydrated && !onboarded && activeIndex === 0 && ids.length > 1;
 
   return (
     <div className="relative h-full">
@@ -98,31 +124,37 @@ export function ShlokFeed({ shloks, feedKey, title, subtitle, backHref, brand, r
         subtitle={subtitle}
         backHref={backHref}
         brand={brand}
-        progress={shloks.length ? `${activeIndex + 1} / ${shloks.length}` : undefined}
+        progress={ids.length ? `${activeIndex + 1} / ${ids.length}` : undefined}
       />
 
-      <div ref={containerRef} className="feed" aria-label={`${title} feed`}>
-        {shloks.map((s, i) => (
-          <section key={s.id} data-index={i} className="feed-item">
-            {Math.abs(i - activeIndex) <= RENDER_WINDOW ? (
-              <ShlokCard shlok={s} active={i === activeIndex} settings={settings} />
-            ) : (
-              <div className="h-full" aria-hidden />
-            )}
-          </section>
-        ))}
+      <div ref={containerRef} className="feed" aria-label={fmt(t.feed.aria, { title })}>
+        {ids.map((id, i) => {
+          const near = Math.abs(i - activeIndex) <= RENDER_WINDOW;
+          const shlok = near ? getShlok(id) : undefined;
+          return (
+            <section key={id} data-index={i} className="feed-item">
+              {shlok ? (
+                <ShlokCard shlok={shlok} active={i === activeIndex} settings={settings} />
+              ) : near ? (
+                <CardPlaceholder failed={loadFailed} onRetry={() => setRetry((n) => n + 1)} />
+              ) : (
+                <div className="h-full" aria-hidden />
+              )}
+            </section>
+          );
+        })}
 
         <section className="feed-item flex flex-col items-center justify-center px-10 text-center">
           <Diya size={56} />
-          <h2 className="mt-5 font-display text-3xl">Shabaash</h2>
+          <h2 className="mt-5 font-display text-3xl">{t.feed.endTitle}</h2>
           <Ornament className="my-4 text-accent/70" />
-          <p className="max-w-xs text-muted">Yeh feed poori ho gayi. Kal phir aana, diya jalta rehna chahiye.</p>
+          <p className="max-w-xs text-muted">{t.feed.endText}</p>
           <div className="mt-7 flex gap-3">
-            <Link href="/mood" className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent">
-              Mood se padho
+            <Link href={href("/mood")} className="rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent">
+              {t.feed.endMood}
             </Link>
-            <Link href="/chapters" className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold">
-              Adhyay dekho
+            <Link href={href("/chapters")} className="rounded-full border border-line bg-surface px-5 py-2.5 text-sm font-semibold">
+              {t.feed.endChapters}
             </Link>
           </div>
         </section>
@@ -131,8 +163,37 @@ export function ShlokFeed({ shloks, feedKey, title, subtitle, backHref, brand, r
       {showHint && (
         <div className="pointer-events-none absolute inset-x-0 bottom-36 z-10 flex flex-col items-center text-ink" aria-hidden>
           <ChevronUp className="nudge" size={26} />
-          <p className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-surface">Agle shlok ke liye upar swipe karo</p>
+          <p className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-surface">{t.feed.swipeHint}</p>
         </div>
+      )}
+    </div>
+  );
+}
+
+/** Shown for the moment a card's adhyay is still downloading — or when it can't (offline). */
+function CardPlaceholder({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
+  const { t } = useI18n();
+  return (
+    <div className="relative flex h-full flex-col items-center justify-center px-10 text-center" aria-busy={!failed}>
+      <Frame inset={10} />
+      {failed ? (
+        <>
+          <Diya size={44} lit={false} />
+          <p className="mt-4 font-display text-xl">{t.feed.failTitle}</p>
+          <p className="mt-1 text-sm text-muted">{t.feed.failText}</p>
+          <button
+            type="button"
+            onClick={onRetry}
+            className="mt-5 flex items-center gap-1.5 rounded-full border border-line bg-surface px-4 py-2 text-sm font-semibold"
+          >
+            <RotateCcw size={14} aria-hidden /> {t.feed.retry}
+          </button>
+        </>
+      ) : (
+        <>
+          <Diya size={44} />
+          <p className="mt-4 text-sm text-muted">{t.feed.loading}</p>
+        </>
       )}
     </div>
   );

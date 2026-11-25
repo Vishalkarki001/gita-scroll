@@ -45,7 +45,7 @@ export const CHAPTER_02: Record<number, Explanation> = {
     highlight: true,
   },
   8: {
-    meaning: "Mujhe aisa kuch nahi dikhta jo yeh dukh mitaa de jo meri indriyon ko sukha raha hai — chahe mujhe dharti ka sabse bada raajya mil jaaye ya devtaon ka raaj.",
+    meaning: "Mujhe aisa kuch nahi dikhta jo yeh dukh mitaa de jo meri indriyon ko sukha raha hai — chahe mujhe dharti ka bejod, samriddh raajya mil jaaye ya devtaon ka raaj.",
     lesson: "Andar ka dukh bahar ki cheezon se nahi bharta.",
     moods: ["dukh"],
   },

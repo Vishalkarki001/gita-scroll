@@ -3,7 +3,9 @@
 import { memo, useCallback, useState } from "react";
 import { ChevronUp } from "lucide-react";
 import type { Shlok } from "@/types/gita";
-import { SPEAKER_NAMES } from "@/lib/speakers";
+import { speakerName as nameOf } from "@/lib/speakers";
+import { fmt } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
 import { toDeva } from "@/lib/devanagari";
 import type { Settings } from "@/lib/store";
 import { ShlokText } from "@/components/shlok/ShlokText";
@@ -20,7 +22,8 @@ interface Props {
 function ShlokCardImpl({ shlok, active, settings }: Props) {
   const [open, setOpen] = useState(false);
   const close = useCallback(() => setOpen(false), []);
-  const speakerName = SPEAKER_NAMES[shlok.speaker];
+  const { lang, t } = useI18n();
+  const speakerName = nameOf(shlok.speaker, lang);
 
   return (
     <article className="relative flex h-full flex-col px-7 pt-safe" aria-label={`Bhagavad Gita ${shlok.id}`}>
@@ -42,8 +45,8 @@ function ShlokCardImpl({ shlok, active, settings }: Props) {
             अध्याय {toDeva(shlok.chapter)} · श्लोक {toDeva(shlok.verse)}
           </p>
           <p className="mt-0.5 text-xs tracking-wide text-muted">
-            {speakerName} uvācha
-            {shlok.highlight && <span className="ml-2 text-gold">✦ Prasiddh</span>}
+            {fmt(t.common.uvacha, { name: speakerName })}
+            {shlok.highlight && <span className="ml-2 text-gold">{t.common.famous}</span>}
           </p>
         </div>
 
@@ -64,7 +67,7 @@ function ShlokCardImpl({ shlok, active, settings }: Props) {
           className="mx-auto mt-4 flex items-center gap-1 border-b border-accent/50 pb-0.5 text-sm font-semibold text-ink transition-colors hover:text-accent"
         >
           <ChevronUp size={16} aria-hidden />
-          Matlab padho
+          {t.common.readMeaning}
         </button>
       </div>
 

@@ -40,12 +40,85 @@ const TRANSLIT_SPEAKER = /^(śhrī[\s-]bhagavān uvācha|arjuna uvācha|sañjaya
  * against the Devanagari text). Keyed by "chapter.verse".
  */
 const TRANSLIT_FIXES = {
+  // Chapter 1: the source transliteration drifts one line across verse boundaries.
+  "1.5": (t) => t.slice(0, 2), // source also contains the first line of 1.6
+  "1.6": () => [
+    "yudhāmanyuśhcha vikrānta uttamaujāśhcha vīryavān",
+    "saubhadro draupadeyāśhcha sarva eva mahā-rathāḥ",
+  ],
+  "1.20": (t) => t.slice(0, 2), // source also contains the first line of 1.21
+  "1.21": () => [
+    "hṛiṣhīkeśhaṁ tadā vākyam idam āha mahī-pate",
+    "senayor ubhayor madhye rathaṁ sthāpaya me ’chyuta",
+  ],
+  "1.26": (t) => t.slice(0, 2), // source also contains the first line of 1.27
+  "1.27": () => [
+    "śhvaśhurān suhṛidaśh chaiva senayor ubhayor api",
+    "tān samīkṣhya sa kaunteyaḥ sarvān bandhūn avasthitān",
+  ],
+  "1.28": () => [
+    "kṛipayā parayāviṣhṭo viṣhīdann idam abravīt",
+    "dṛiṣhṭvemaṁ sva-janaṁ kṛiṣhṇa yuyutsuṁ samupasthitam",
+  ],
+  // These come as one unsplit line in a different scheme — rewritten in our scheme.
+  "5.9": () => [
+    "pralapan visṛijan gṛihṇann unmiṣhan nimiṣhann api",
+    "indriyāṇīndriyārtheṣhu vartanta iti dhārayan",
+  ],
+  "5.28": () => [
+    "yatendriya-mano-buddhir munir mokṣha-parāyaṇaḥ",
+    "vigatechchhā-bhaya-krodho yaḥ sadā mukta eva saḥ",
+  ],
+  "10.5": () => [
+    "ahiṁsā samatā tuṣhṭis tapo dānaṁ yaśho ’yaśhaḥ",
+    "bhavanti bhāvā bhūtānāṁ matta eva pṛithag-vidhāḥ",
+  ],
+  "11.19": () => [ // source has only a Devanagari line here
+    "anādi-madhyāntam ananta-vīryam",
+    "ananta-bāhuṁ śhaśhi-sūrya-netram",
+    "paśhyāmi tvāṁ dīpta-hutāśha-vaktraṁ",
+    "sva-tejasā viśhvam idaṁ tapantam",
+  ],
+  "11.27": () => [
+    "vaktrāṇi te tvaramāṇā viśhanti",
+    "danṣhṭrā-karālāni bhayānakāni",
+    "kechid vilagnā daśhanāntareṣhu",
+    "sandṛiśhyante chūrṇitair uttamāṅgaiḥ",
+  ],
+  "12.4": () => [
+    "sanniyamyendriya-grāmaṁ sarvatra sama-buddhayaḥ",
+    "te prāpnuvanti mām eva sarva-bhūta-hite ratāḥ",
+  ],
+  "16.16": () => [
+    "aneka-chitta-vibhrāntā moha-jāla-samāvṛitāḥ",
+    "prasaktāḥ kāma-bhogeṣhu patanti narake ’śhuchau",
+  ],
+  // Source repeats the next verse's lines here.
+  "4.29": (t) => t.slice(0, 2),
+  "4.30": () => [
+    "apare niyatāhārāḥ prāṇān prāṇeṣhu juhvati",
+    "sarve ’pyete yajña-vido yajña-kṣhapita-kalmaṣhāḥ",
+  ],
+  "5.8": (t) => t.slice(0, 2),
+  "5.27": (t) => t.slice(0, 2),
+  "12.3": (t) => t.slice(0, 2),
+  "11.26": (t) => t.slice(0, 4),
+  "16.15": (t) => t.slice(0, 2),
+  // Spelling slips against our scheme (śh, ṣh, ’).
+  "2.43": (t) => t.map((l) => l.replace("viśeṣa", "viśheṣha").replace("bhogaiśvarya", "bhogaiśhvarya")),
+  "2.44": (t) => t.map((l) => l.replace("bhogaiśwvarya", "bhogaiśhvarya")),
+  "5.24": (t) => t.map((l) => l.replace(/'/g, "’")),
   "2.42": (t) => t.slice(0, 2), // source also contains 2.43
   "18.36": (t) => t.slice(0, 2), // source also contains 18.37
   "18.37": () => [
     "yat tad agre viṣham iva pariṇāme ’mṛitopamam",
     "tat sukhaṁ sāttvikaṁ proktam ātma-buddhi-prasāda-jam",
   ],
+};
+
+/** Known errors in the source Devanagari, fixed explicitly. Keyed by "chapter.verse". */
+const SANSKRIT_FIXES = {
+  "17.23": (s) => [`ॐ ${s[0]}`, ...s.slice(1)], // source drops the opening ॐ
 };
 
 function clean(lines) {
@@ -67,10 +140,13 @@ function parseVerse(v) {
   lines = lines.flatMap((l) => l.replace(/।(?!।)(?=\s*[^\s।\d])/gu, "।\n").split("\n")).map((l) => l.trim());
   // Strip the trailing verse marker ("।।2.47।।", "।।18.78।", "॥ 3.1 ॥") and end with a double danda.
   lines = lines.map((l) => l.replace(/\s*[।॥]{1,2}\s*[\d.\s—-]+\s*[।॥]{0,2}\s*$/u, " ॥"));
+  const sanskritFix = SANSKRIT_FIXES[`${v.chapter_number}.${v.verse_number}`];
+  if (sanskritFix) lines = sanskritFix(lines);
 
   let translit = clean(v.transliteration.split("\n"));
   if (translit.length && TRANSLIT_SPEAKER.test(translit[0])) translit = translit.slice(1);
-  translit = translit.map((l) => l.replace(/\s+/g, " "));
+  // Some entries carry a stray Devanagari line (e.g. 10.33) — the transliteration is Roman only.
+  translit = translit.filter((l) => !/[ऀ-ॿ]/u.test(l)).map((l) => l.replace(/\s+/g, " "));
   const fix = TRANSLIT_FIXES[`${v.chapter_number}.${v.verse_number}`];
   if (fix) translit = fix(translit);
   // Some verses are split into quarter-lines — join them in pairs to match the Sanskrit lines.

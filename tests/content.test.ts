@@ -2,9 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Explanation } from "../src/types/gita.ts";
-import { CHAPTER_02 } from "../src/content/explanations/chapter-02.ts";
-import { CHAPTER_03 } from "../src/content/explanations/chapter-03.ts";
-import { CHAPTER_18 } from "../src/content/explanations/chapter-18.ts";
+import { CHAPTERS as CHAPTER_LIST } from "../src/content/chapters.ts";
 
 const MOOD_IDS = ["stress", "gussa", "darr", "dukh", "motivation", "confusion", "focus", "failure", "overthinking", "shanti"];
 
@@ -16,11 +14,25 @@ interface Verse {
   transliteration: string[];
 }
 
-const CHAPTERS: { n: number; count: number; explanations: Record<number, Explanation> }[] = [
-  { n: 2, count: 72, explanations: CHAPTER_02 },
-  { n: 3, count: 43, explanations: CHAPTER_03 },
-  { n: 18, count: 78, explanations: CHAPTER_18 },
-];
+/**
+ * All 18 adhyay, with the verse count from chapters.ts. 701 in total: this dataset numbers
+ * Arjun's opening question in chapter 13 as 13.1 (editions that skip it count 700).
+ */
+const CHAPTERS: { n: number; count: number; explanations: Record<number, Explanation> }[] = await Promise.all(
+  CHAPTER_LIST.map(async (c) => {
+    const pad = String(c.number).padStart(2, "0");
+    const mod = await import(`../src/content/explanations/chapter-${pad}.ts`);
+    return { n: c.number, count: c.verseCount, explanations: mod[`CHAPTER_${pad}`] as Record<number, Explanation> };
+  }),
+);
+
+test("the whole Gita is here: 18 adhyay, 701 shlok (13.1 included)", () => {
+  assert.equal(CHAPTERS.length, 18);
+  assert.equal(
+    CHAPTERS.reduce((sum, c) => sum + c.count, 0),
+    701,
+  );
+});
 
 function load(n: number): Verse[] {
   const file = new URL(`../src/content/sanskrit/chapter-${String(n).padStart(2, "0")}.json`, import.meta.url);
@@ -52,9 +64,13 @@ for (const { n, count, explanations } of CHAPTERS) {
   });
 
   test(`chapter ${n}: lessons fit the reel card, moods are valid`, () => {
+    const lessons = new Set<string>();
     for (const [verse, e] of Object.entries(explanations)) {
       assert.ok(e.lesson.length <= 90, `${n}.${verse} lesson is ${e.lesson.length} chars`);
+      assert.ok(!lessons.has(e.lesson), `${n}.${verse} repeats a lesson`);
+      lessons.add(e.lesson);
       assert.ok(e.meaning.length > 30, `${n}.${verse} meaning too short`);
+      assert.ok(e.meaning.length <= 280, `${n}.${verse} meaning is ${e.meaning.length} chars`);
       for (const m of e.moods ?? []) assert.ok(MOOD_IDS.includes(m), `${n}.${verse} unknown mood ${m}`);
     }
   });
@@ -70,6 +86,33 @@ test("known speakers are correct", () => {
   assert.equal(sp(18, 66), "krishna");
   assert.equal(sp(18, 73), "arjun");
   assert.equal(sp(18, 74), "sanjay");
+  assert.equal(sp(1, 1), "dhritarashtra");
+  assert.equal(sp(1, 2), "sanjay");
+  assert.equal(sp(1, 21), "arjun");
+  assert.equal(sp(1, 24), "sanjay");
+  assert.equal(sp(1, 28), "arjun");
+  assert.equal(sp(1, 47), "sanjay");
+  assert.equal(sp(6, 37), "arjun");
+  assert.equal(sp(10, 12), "arjun");
+  assert.equal(sp(11, 9), "sanjay");
+  assert.equal(sp(11, 15), "arjun");
+  assert.equal(sp(11, 32), "krishna");
+  assert.equal(sp(11, 35), "sanjay");
+  assert.equal(sp(11, 51), "arjun");
+  assert.equal(sp(11, 52), "krishna");
+});
+
+test("source data fixes stay fixed (lines drifting across verses, missing ॐ, unsplit lines)", () => {
+  assert.ok(load(1)[5].transliteration[0].startsWith("yudhāmanyu"));
+  assert.ok(load(1)[20].transliteration[0].startsWith("hṛiṣhīkeśhaṁ"));
+  assert.ok(load(1)[26].transliteration[0].startsWith("śhvaśhurān"));
+  assert.ok(load(1)[27].transliteration[1].startsWith("dṛiṣhṭvemaṁ"));
+  assert.ok(load(4)[29].transliteration[0].startsWith("apare"));
+  assert.equal(load(5)[7].transliteration.length, 2);
+  assert.ok(load(5)[8].transliteration[0].startsWith("pralapan"));
+  assert.equal(load(11)[18].transliteration.length, 4);
+  assert.ok(load(12)[2].transliteration[1].startsWith("sarvatra-gam"));
+  assert.ok(load(17)[22].sanskrit[0].startsWith("ॐ"));
 });
 
 test("source data fixes stay fixed (18.66 split, 18.73 glued speaker, 18.36/37 transliteration)", () => {
@@ -87,3 +130,29 @@ test("every mood has enough shloks across all chapters", () => {
   }
   for (const [m, c] of Object.entries(counts)) assert.ok(c >= 8, `mood ${m} has only ${c} shloks`);
 });
+
+// ---------- English + Hindi translations ----------
+const RUN_ON_START = /^\s*(?:…|\.\.\.|—|–)/;
+const RUN_ON_END = /(?:…|\.\.\.|—|–)\s*$/;
+
+for (const lang of ["en", "hi"] as const) {
+  test(`${lang}: every verse of all 18 adhyay is translated, fits the card and keeps run-on markers`, async () => {
+    for (const { n, explanations } of CHAPTERS) {
+      const pad = String(n).padStart(2, "0");
+      const mod = await import(`../src/content/translations/${lang}/chapter-${pad}.ts`);
+      const tr = mod[`CHAPTER_${pad}_${lang.toUpperCase()}`] as Record<number, { meaning: string; lesson: string }>;
+      assert.ok(tr, `chapter ${n} ${lang} export missing`);
+      assert.deepEqual(Object.keys(tr).map(Number).sort((a, b) => a - b), Object.keys(explanations).map(Number).sort((a, b) => a - b), `chapter ${n} ${lang} verses`);
+      for (const [verse, t] of Object.entries(tr)) {
+        const id = `${n}.${verse} ${lang}`;
+        const base = explanations[Number(verse)];
+        assert.ok(t.lesson.length <= 90, `${id} lesson is ${t.lesson.length} chars`);
+        assert.ok(t.meaning.length > 30, `${id} meaning too short`);
+        assert.equal(RUN_ON_START.test(t.meaning), RUN_ON_START.test(base.meaning), `${id} run-on start marker`);
+        assert.equal(RUN_ON_END.test(t.meaning), RUN_ON_END.test(base.meaning), `${id} run-on end marker`);
+        if (lang === "hi") assert.ok(/[ऀ-ॿ]/.test(t.meaning), `${id} should be Devanagari`);
+        if (lang === "en") assert.ok(!/[ऀ-ॿ]/.test(t.meaning + t.lesson), `${id} has Devanagari`);
+      }
+    }
+  });
+}

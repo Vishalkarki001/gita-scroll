@@ -8,6 +8,8 @@ import { actions, useAppState } from "@/lib/store";
 import { isSpeechSupported, speakShlok, stopSpeaking } from "@/lib/speech";
 import { shareShlokImage } from "@/lib/share-card";
 import { shlokPath } from "@/lib/paths";
+import { fmt, LANG_META } from "@/i18n/config";
+import { useI18n } from "@/i18n/client";
 
 interface Props {
   shlok: Shlok;
@@ -48,6 +50,7 @@ function ActionButton({
 
 export function ShlokActions({ shlok, speakerName, active = true, layout = "rail", showDetailsLink = true }: Props) {
   const { bookmarks, settings } = useAppState();
+  const { lang, t } = useI18n();
   const saved = bookmarks.includes(shlok.id);
   const [playing, setPlaying] = useState(false);
   const [sharing, setSharing] = useState(false);
@@ -65,7 +68,7 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
 
   async function onListen() {
     if (!isSpeechSupported()) {
-      setToast("Is browser mein audio support nahi hai");
+      setToast(t.actions.noAudio);
       return;
     }
     if (playing) {
@@ -74,7 +77,7 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
       return;
     }
     setPlaying(true);
-    await speakShlok({ sanskrit: shlok.sanskrit, meaning: settings.speakMeaning ? shlok.meaning : undefined });
+    await speakShlok({ sanskrit: shlok.sanskrit, meaning: settings.speakMeaning ? shlok.meaning : undefined, meaningLang: LANG_META[lang].speechLang });
     setPlaying(false);
   }
 
@@ -82,11 +85,15 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
     if (sharing) return;
     setSharing(true);
     try {
-      const result = await shareShlokImage(shlok, speakerName, `${window.location.origin}${shlokPath(shlok)}`);
-      if (result === "downloaded") setToast("Image save ho gayi — status pe lagao");
-      if (result === "shared") setToast("Share ho gaya");
+      const labels = {
+        header: fmt(t.actions.cardHeader, { c: shlok.chapter, v: shlok.verse, speaker: speakerName }),
+        footer: t.actions.cardFooter,
+      };
+      const result = await shareShlokImage(shlok, labels, `${window.location.origin}${shlokPath(shlok, lang)}`);
+      if (result === "downloaded") setToast(t.actions.imageSaved);
+      if (result === "shared") setToast(t.actions.shared);
     } catch {
-      setToast("Image nahi ban paayi, dobara try karo");
+      setToast(t.actions.shareFailed);
     } finally {
       setSharing(false);
     }
@@ -94,26 +101,26 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
 
   function onSave() {
     actions.toggleBookmark(shlok.id);
-    setToast(saved ? "Saved se hata diya" : "Saved mein rakh liya");
+    setToast(saved ? t.actions.removed : t.actions.added);
   }
 
   return (
     <div className={`relative ${layout === "rail" ? "flex flex-col gap-3.5" : "flex justify-center gap-5"}`}>
-      <ActionButton label={saved ? "Saved" : "Save"} onClick={onSave} pressed={saved}>
+      <ActionButton label={saved ? t.actions.saved : t.actions.save} onClick={onSave} pressed={saved}>
         <Bookmark key={String(saved)} size={19} strokeWidth={1.8} className={saved ? "pop fill-accent text-accent" : ""} aria-hidden />
       </ActionButton>
-      <ActionButton label={playing ? "Roko" : "Suno"} onClick={onListen} pressed={playing}>
+      <ActionButton label={playing ? t.actions.stop : t.actions.listen} onClick={onListen} pressed={playing}>
         {playing ? <Square size={15} className="fill-accent text-accent" aria-hidden /> : <Volume2 size={19} strokeWidth={1.8} aria-hidden />}
       </ActionButton>
-      <ActionButton label="Share" onClick={onShare}>
+      <ActionButton label={t.actions.share} onClick={onShare}>
         {sharing ? <Loader2 size={19} className="animate-spin" aria-hidden /> : <Share2 size={19} strokeWidth={1.8} aria-hidden />}
       </ActionButton>
       {showDetailsLink && (
-        <Link href={shlokPath(shlok)} aria-label="Shlok ka poora page" className="group flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-muted">
+        <Link href={shlokPath(shlok, lang)} aria-label={t.actions.pageAria} className="group flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-muted">
           <span className={circle}>
             <BookOpenText size={19} strokeWidth={1.8} aria-hidden />
           </span>
-          Page
+          {t.actions.page}
         </Link>
       )}
 

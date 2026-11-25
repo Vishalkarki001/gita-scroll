@@ -1,6 +1,25 @@
 import type { Shlok } from "@/types/gita";
 
 export const MAX_QUESTION_LENGTH = 600;
+/** How many earlier turns of a conversation are sent along with a follow-up question. */
+export const MAX_HISTORY_TURNS = 4;
+/** After this many questions in one conversation, the UI suggests starting a fresh one. */
+export const MAX_TURNS_PER_CONVERSATION = 8;
+
+/** One earlier turn, as the browser sends it back for a follow-up (ids only, no shlok text). */
+export interface AskHistoryTurn {
+  question: string;
+  guidance: string;
+  crisis: boolean;
+  picks: { id: string; why: string }[];
+}
+
+/** Body of POST /api/ask */
+export interface AskRequest {
+  question: string;
+  /** Earlier turns of this conversation, oldest first (max MAX_HISTORY_TURNS). */
+  history?: AskHistoryTurn[];
+}
 
 /** What /api/ask returns to the browser. */
 export interface AskResponse {

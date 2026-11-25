@@ -1,0 +1,382 @@
+[
+  {
+    "chapter": 8,
+    "verse": 1,
+    "speaker": "arjun",
+    "sanskrit": [
+      "किं तद्ब्रह्म किमध्यात्मं किं कर्म पुरुषोत्तम।",
+      "अधिभूतं च किं प्रोक्तमधिदैवं किमुच्यते ॥"
+    ],
+    "transliteration": [
+      "kiṁ tad brahma kim adhyātmaṁ kiṁ karma puruṣhottama",
+      "adhibhūtaṁ cha kiṁ proktam adhidaivaṁ kim uchyate"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 2,
+    "speaker": "arjun",
+    "sanskrit": [
+      "अधियज्ञः कथं कोऽत्र देहेऽस्मिन्मधुसूदन।",
+      "प्रयाणकाले च कथं ज्ञेयोऽसि नियतात्मभिः ॥"
+    ],
+    "transliteration": [
+      "adhiyajñaḥ kathaṁ ko ’tra dehe ’smin madhusūdana",
+      "prayāṇa-kāle cha kathaṁ jñeyo ’si niyatātmabhiḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 3,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अक्षरं ब्रह्म परमं स्वभावोऽध्यात्ममुच्यते।",
+      "भूतभावोद्भवकरो विसर्गः कर्मसंज्ञितः ॥"
+    ],
+    "transliteration": [
+      "akṣharaṁ brahma paramaṁ svabhāvo ’dhyātmam uchyate",
+      "bhūta-bhāvodbhava-karo visargaḥ karma-sanjñitaḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 4,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अधिभूतं क्षरो भावः पुरुषश्चाधिदैवतम्।",
+      "अधियज्ञोऽहमेवात्र देहे देहभृतां वर ॥"
+    ],
+    "transliteration": [
+      "adhibhūtaṁ kṣharo bhāvaḥ puruṣhaśh chādhidaivatam",
+      "adhiyajño ’ham evātra dehe deha-bhṛitāṁ vara"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 5,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अन्तकाले च मामेव स्मरन्मुक्त्वा कलेवरम्।",
+      "यः प्रयाति स मद्भावं याति नास्त्यत्र संशयः ॥"
+    ],
+    "transliteration": [
+      "anta-kāle cha mām eva smaran muktvā kalevaram",
+      "yaḥ prayāti sa mad-bhāvaṁ yāti nāstyatra sanśhayaḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 6,
+    "speaker": "krishna",
+    "sanskrit": [
+      "यं यं वापि स्मरन्भावं त्यजत्यन्ते कलेवरम्।",
+      "तं तमेवैति कौन्तेय सदा तद्भावभावितः ॥"
+    ],
+    "transliteration": [
+      "yaṁ yaṁ vāpi smaran bhāvaṁ tyajatyante kalevaram",
+      "taṁ tam evaiti kaunteya sadā tad-bhāva-bhāvitaḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 7,
+    "speaker": "krishna",
+    "sanskrit": [
+      "तस्मात्सर्वेषु कालेषु मामनुस्मर युध्य च।",
+      "मय्यर्पितमनोबुद्धिर्मामेवैष्यस्यसंशयम् ॥"
+    ],
+    "transliteration": [
+      "tasmāt sarveṣhu kāleṣhu mām anusmara yudhya cha",
+      "mayyarpita-mano-buddhir mām evaiṣhyasyasanśhayam"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 8,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अभ्यासयोगयुक्तेन चेतसा नान्यगामिना।",
+      "परमं पुरुषं दिव्यं याति पार्थानुचिन्तयन् ॥"
+    ],
+    "transliteration": [
+      "abhyāsa-yoga-yuktena chetasā nānya-gāminā",
+      "paramaṁ puruṣhaṁ divyaṁ yāti pārthānuchintayan"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 9,
+    "speaker": "krishna",
+    "sanskrit": [
+      "कविं पुराणमनुशासितार",
+      "मणोरणीयांसमनुस्मरेद्यः।",
+      "सर्वस्य धातारमचिन्त्यरूप",
+      "मादित्यवर्णं तमसः परस्तात् ॥"
+    ],
+    "transliteration": [
+      "kaviṁ purāṇam anuśhāsitāram",
+      "aṇor aṇīyānsam anusmared yaḥ",
+      "sarvasya dhātāram achintya-rūpam",
+      "āditya-varṇaṁ tamasaḥ parastāt"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 10,
+    "speaker": "krishna",
+    "sanskrit": [
+      "प्रयाणकाले मनसाऽचलेन",
+      "भक्त्या युक्तो योगबलेन चैव।",
+      "भ्रुवोर्मध्ये प्राणमावेश्य सम्यक्",
+      "स तं परं पुरुषमुपैति दिव्यम् ॥"
+    ],
+    "transliteration": [
+      "prayāṇa-kāle manasāchalena",
+      "bhaktyā yukto yoga-balena chaiva",
+      "bhruvor madhye prāṇam āveśhya samyak",
+      "sa taṁ paraṁ puruṣham upaiti divyam"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 11,
+    "speaker": "krishna",
+    "sanskrit": [
+      "यदक्षरं वेदविदो वदन्ति",
+      "विशन्ति यद्यतयो वीतरागाः।",
+      "यदिच्छन्तो ब्रह्मचर्यं चरन्ति",
+      "तत्ते पदं संग्रहेण प्रवक्ष्ये ॥"
+    ],
+    "transliteration": [
+      "yad akṣharaṁ veda-vido vadanti",
+      "viśhanti yad yatayo vīta-rāgāḥ",
+      "yad ichchhanto brahmacharyaṁ charanti",
+      "tat te padaṁ saṅgraheṇa pravakṣhye"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 12,
+    "speaker": "krishna",
+    "sanskrit": [
+      "सर्वद्वाराणि संयम्य मनो हृदि निरुध्य च।",
+      "मूर्ध्न्याधायात्मनः प्राणमास्थितो योगधारणाम् ॥"
+    ],
+    "transliteration": [
+      "sarva-dvārāṇi sanyamya mano hṛidi nirudhya cha",
+      "mūrdhnyādhāyātmanaḥ prāṇam āsthito yoga-dhāraṇām"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 13,
+    "speaker": "krishna",
+    "sanskrit": [
+      "ओमित्येकाक्षरं ब्रह्म व्याहरन्मामनुस्मरन्।",
+      "यः प्रयाति त्यजन्देहं स याति परमां गतिम् ॥"
+    ],
+    "transliteration": [
+      "oṁ ityekākṣharaṁ brahma vyāharan mām anusmaran",
+      "yaḥ prayāti tyajan dehaṁ sa yāti paramāṁ gatim"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 14,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अनन्यचेताः सततं यो मां स्मरति नित्यशः।",
+      "तस्याहं सुलभः पार्थ नित्ययुक्तस्य योगिनः ॥"
+    ],
+    "transliteration": [
+      "ananya-chetāḥ satataṁ yo māṁ smarati nityaśhaḥ",
+      "tasyāhaṁ sulabhaḥ pārtha nitya-yuktasya yoginaḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 15,
+    "speaker": "krishna",
+    "sanskrit": [
+      "मामुपेत्य पुनर्जन्म दुःखालयमशाश्वतम्।",
+      "नाप्नुवन्ति महात्मानः संसिद्धिं परमां गताः ॥"
+    ],
+    "transliteration": [
+      "mām upetya punar janma duḥkhālayam aśhāśhvatam",
+      "nāpnuvanti mahātmānaḥ sansiddhiṁ paramāṁ gatāḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 16,
+    "speaker": "krishna",
+    "sanskrit": [
+      "आब्रह्मभुवनाल्लोकाः पुनरावर्तिनोऽर्जुन।",
+      "मामुपेत्य तु कौन्तेय पुनर्जन्म न विद्यते ॥"
+    ],
+    "transliteration": [
+      "ā-brahma-bhuvanāl lokāḥ punar āvartino ’rjuna",
+      "mām upetya tu kaunteya punar janma na vidyate"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 17,
+    "speaker": "krishna",
+    "sanskrit": [
+      "सहस्रयुगपर्यन्तमहर्यद्ब्रह्मणो विदुः।",
+      "रात्रिं युगसहस्रान्तां तेऽहोरात्रविदो जनाः ॥"
+    ],
+    "transliteration": [
+      "sahasra-yuga-paryantam ahar yad brahmaṇo viduḥ",
+      "rātriṁ yuga-sahasrāntāṁ te ’ho-rātra-vido janāḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 18,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अव्यक्ताद्व्यक्तयः सर्वाः प्रभवन्त्यहरागमे।",
+      "रात्र्यागमे प्रलीयन्ते तत्रैवाव्यक्तसंज्ञके ॥"
+    ],
+    "transliteration": [
+      "avyaktād vyaktayaḥ sarvāḥ prabhavantyahar-āgame",
+      "rātryāgame pralīyante tatraivāvyakta-sanjñake"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 19,
+    "speaker": "krishna",
+    "sanskrit": [
+      "भूतग्रामः स एवायं भूत्वा भूत्वा प्रलीयते।",
+      "रात्र्यागमेऽवशः पार्थ प्रभवत्यहरागमे ॥"
+    ],
+    "transliteration": [
+      "bhūta-grāmaḥ sa evāyaṁ bhūtvā bhūtvā pralīyate",
+      "rātryāgame ’vaśhaḥ pārtha prabhavatyahar-āgame"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 20,
+    "speaker": "krishna",
+    "sanskrit": [
+      "परस्तस्मात्तु भावोऽन्योऽव्यक्तोऽव्यक्तात्सनातनः।",
+      "यः स सर्वेषु भूतेषु नश्यत्सु न विनश्यति ॥"
+    ],
+    "transliteration": [
+      "paras tasmāt tu bhāvo ’nyo ’vyakto ’vyaktāt sanātanaḥ",
+      "yaḥ sa sarveṣhu bhūteṣhu naśhyatsu na vinaśhyati"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 21,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अव्यक्तोऽक्षर इत्युक्तस्तमाहुः परमां गतिम्।",
+      "यं प्राप्य न निवर्तन्ते तद्धाम परमं मम ॥"
+    ],
+    "transliteration": [
+      "avyakto ’kṣhara ityuktas tam āhuḥ paramāṁ gatim",
+      "yaṁ prāpya na nivartante tad dhāma paramaṁ mama"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 22,
+    "speaker": "krishna",
+    "sanskrit": [
+      "पुरुषः स परः पार्थ भक्त्या लभ्यस्त्वनन्यया।",
+      "यस्यान्तःस्थानि भूतानि येन सर्वमिदं ततम् ॥"
+    ],
+    "transliteration": [
+      "puruṣhaḥ sa paraḥ pārtha bhaktyā labhyas tvananyayā",
+      "yasyāntaḥ-sthāni bhūtāni yena sarvam idaṁ tatam"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 23,
+    "speaker": "krishna",
+    "sanskrit": [
+      "यत्र काले त्वनावृत्तिमावृत्तिं चैव योगिनः।",
+      "प्रयाता यान्ति तं कालं वक्ष्यामि भरतर्षभ ॥"
+    ],
+    "transliteration": [
+      "yatra kāle tvanāvṛittim āvṛittiṁ chaiva yoginaḥ",
+      "prayātā yānti taṁ kālaṁ vakṣhyāmi bharatarṣhabha"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 24,
+    "speaker": "krishna",
+    "sanskrit": [
+      "अग्निर्ज्योतिरहः शुक्लः षण्मासा उत्तरायणम्।",
+      "तत्र प्रयाता गच्छन्ति ब्रह्म ब्रह्मविदो जनाः ॥"
+    ],
+    "transliteration": [
+      "agnir jyotir ahaḥ śhuklaḥ ṣhaṇ-māsā uttarāyaṇam",
+      "tatra prayātā gachchhanti brahma brahma-vido janāḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 25,
+    "speaker": "krishna",
+    "sanskrit": [
+      "धूमो रात्रिस्तथा कृष्णः षण्मासा दक्षिणायनम्।",
+      "तत्र चान्द्रमसं ज्योतिर्योगी प्राप्य निवर्तते ॥"
+    ],
+    "transliteration": [
+      "dhūmo rātris tathā kṛiṣhṇaḥ ṣhaṇ-māsā dakṣhiṇāyanam",
+      "tatra chāndramasaṁ jyotir yogī prāpya nivartate"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 26,
+    "speaker": "krishna",
+    "sanskrit": [
+      "शुक्लकृष्णे गती ह्येते जगतः शाश्वते मते।",
+      "एकया यात्यनावृत्तिमन्ययाऽऽवर्तते पुनः ॥"
+    ],
+    "transliteration": [
+      "śhukla-kṛiṣhṇe gatī hyete jagataḥ śhāśhvate mate",
+      "ekayā yātyanāvṛittim anyayāvartate punaḥ"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 27,
+    "speaker": "krishna",
+    "sanskrit": [
+      "नैते सृती पार्थ जानन्योगी मुह्यति कश्चन।",
+      "तस्मात्सर्वेषु कालेषु योगयुक्तो भवार्जुन ॥"
+    ],
+    "transliteration": [
+      "naite sṛitī pārtha jānan yogī muhyati kaśhchana",
+      "tasmāt sarveṣhu kāleṣhu yoga-yukto bhavārjuna"
+    ]
+  },
+  {
+    "chapter": 8,
+    "verse": 28,
+    "speaker": "krishna",
+    "sanskrit": [
+      "वेदेषु यज्ञेषु तपःसु चैव",
+      "दानेषु यत्पुण्यफलं प्रदिष्टम्।",
+      "अत्येति तत्सर्वमिदं विदित्वा",
+      "योगी परं स्थानमुपैति चाद्यम् ॥"
+    ],
+    "transliteration": [
+      "vedeṣhu yajñeṣhu tapaḥsu chaiva",
+      "dāneṣhu yat puṇya-phalaṁ pradiṣhṭam",
+      "atyeti tat sarvam idaṁ viditvā",
+      "yogī paraṁ sthānam upaiti chādyam"
+    ]
+  }
+]

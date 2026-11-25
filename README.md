@@ -2,7 +2,9 @@
 
 Bhagavad Gita ko **Instagram reels ki tarah** scroll karo. Har shlok ka simple Hinglish matlab, "aaj ki life mein" lesson, mood ke hisaab se feed, **AI se poochho**, audio, streak aur WhatsApp-status share image.
 
-**Content live:** Adhyay 2 (Sankhya Yog, 72), 3 (Karm Yog, 43), 18 (Moksh Sanyas Yog, 78) = **193 shlok**.
+**Content live:** poori Gita — **18 adhyay, 701 shlok** (is dataset mein 13.1, Arjun ka sawaal, bhi gina gaya hai; kai editions ise chhod ke 700 ginte hain).
+
+**Bhashayein:** Hinglish (default, `/`), English (`/en/…`) aur हिन्दी (`/hi/…`). Upar ke switcher se poori app — menu, mood, adhyay, har shlok ka matlab + lesson, aur AI ke jawaab — us bhasha mein badal jaati hai. Sanskrit mool path har bhasha mein same rehta hai.
 
 Built with **Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS 4**, installable as a **PWA**.
 
@@ -12,15 +14,17 @@ Built with **Next.js 16 (App Router, Cache Components) + React 19 + Tailwind CSS
 |---|---|
 | **Reels feed** | Full-screen vertical swipe (CSS scroll-snap, `100dvh`), ↑/↓ or j/k on desktop, resumes where you left off |
 | **Mood feed** | 10 moods (Stress, Gussa, Darr, Dukh, Motivation, Confusion, Focus, Failure, Overthinking, Shanti) |
-| **Gita se poochho** | Write your problem → Claude picks 1–3 shloks *only from our catalog* + a short Hinglish reply. Crisis-aware (shows Tele-MANAS 14416 / 112). Works offline (keyword → mood) without an API key |
-| **18 Adhyay** | Chapter list with per-chapter progress (2, 3, 18 live; the rest "jald aa raha hai") |
+| **Gita se poochho** | Write your problem → Claude picks 1–3 shloks *only from our catalog* + a short reply in the app's language. **Follow-up questions** in the same thread, and **conversation history** kept only on the phone. Crisis-aware (shows Tele-MANAS 14416 / 112). Works offline (keyword → mood) without an API key |
+| **18 Adhyay** | All 18 chapters with per-chapter progress |
+| **Search** | Jump by verse number (`2.47`, `BG 18:66`) or search words across meaning, lesson and transliteration |
+| **3 languages** | Hinglish / English / हिन्दी switcher in every header + Settings; the choice is remembered (cookie) |
 | **Matlab sheet** | Bottom sheet with full Hinglish meaning, without leaving the feed |
 | **Suno (audio)** | Browser text-to-speech: Sanskrit (Hindi voice) and then the meaning |
 | **Share image** | 1080×1920 story card generated in the browser → native share sheet / download |
 | **Streak + daily goal** | A shlok counts as read after 1.5 s on screen. Goal: 5 shlok per day |
 | **Saved** | Bookmark shloks and swipe through them later |
 | **Shlok pages** | `/shlok/2/47`, with SEO metadata + an auto OG image for WhatsApp link previews |
-| **PWA** | Manifest, icons, offline service worker, security headers |
+| **PWA** | Manifest, icons, offline service worker (pages + per-chapter content), security headers |
 
 ## Setup
 
@@ -58,10 +62,10 @@ The look is based on a hand-written Gita manuscript (pothi), not a generic app t
 
 ```bash
 npm run dev          # http://localhost:3000
-npm run build        # production build (418 pages prerendered)
+npm run build        # production build (~2,350 pages prerendered: 3 languages × 701 shloks + feeds)
 npm start
 npm run check        # typecheck + lint + tests
-npm test             # node:test (streak, content integrity for all chapters, AI matcher)
+npm test             # node:test (streak, content + translations for all 18 chapters, search, i18n, AI matcher)
 npm run icons        # regenerate app icons (needs Python Pillow)
 ```
 
@@ -76,14 +80,18 @@ gita-scroll/
 │   ├── import-sanskrit.mjs        # public-domain dataset → src/content/sanskrit/*.json
 │   └── generate-icons.py          # diya app icon
 ├── src/
-│   ├── app/                       # Routes only (thin pages)
-│   │   ├── page.tsx               # /            For You reels feed
-│   │   ├── mood/                  # /mood, /mood/[mood]
-│   │   ├── chapters/              # /chapters, /chapters/[chapter]
-│   │   ├── shlok/[chapter]/[verse]/  # detail page + opengraph-image
-│   │   ├── ask/  api/ask/         # Gita se poochho (UI + Claude route)
-│   │   ├── saved/  me/            # bookmarks, Meri Yatra (streak + settings)
-│   │   ├── manifest.ts  layout.tsx  globals.css  not-found.tsx
+│   ├── proxy.ts                   # language routing: / → hidden /hl, /en, /hi; remembers the choice
+│   ├── i18n/                      # config (languages, localize), dictionaries/{hl,en,hi}.ts, server + client helpers
+│   ├── app/
+│   │   ├── [lang]/                # every page, once per language (root layout lives here)
+│   │   │   ├── page.tsx           # /            For You reels feed
+│   │   │   ├── mood/  chapters/   # /mood, /mood/[mood], /chapters, /chapters/[chapter]
+│   │   │   ├── shlok/[chapter]/[verse]/  # detail page + opengraph-image
+│   │   │   ├── search/  ask/      # Shlok dhoondho, Gita se poochho
+│   │   │   ├── saved/  me/  offline/  not-found.tsx
+│   │   ├── content/[lang]/[chapter]/  # static JSON per adhyay + language (feeds load these on demand)
+│   │   ├── api/ask/               # Claude route
+│   │   ├── manifest.ts  globals.css
 │   ├── components/
 │   │   ├── feed/                  # ShlokFeed (scroll engine), ShlokCard, FeedHeader, SavedFeed
 │   │   ├── shlok/                 # ShlokText, ShlokActions (save/listen/share), MeaningSheet
@@ -92,12 +100,15 @@ gita-scroll/
 │   │   └── pwa/                   # ServiceWorkerRegister
 │   ├── content/                   # ✍️ ALL Gita content lives here
 │   │   ├── sanskrit/chapter-XX.json   # generated, never hand-edit
-│   │   ├── explanations/chapter-XX.ts # our Hinglish meaning + lesson + moods
-│   │   ├── chapters.ts  moods.ts
+│   │   ├── explanations/chapter-XX.ts # our Hinglish meaning + lesson + moods (the base)
+│   │   ├── translations/{en,hi}/chapter-XX.ts # English + Hindi meaning + lesson
+│   │   ├── chapters.ts  moods.ts  i18n.ts     # i18n.ts: chapter/mood/speaker text in en + hi
 │   ├── lib/
 │   │   ├── gita.ts                # content API (server): getForYouFeed, getMoodShloks…
 │   │   ├── ask/                   # claude.ts (Claude call), catalog.ts, local-matcher.ts (offline + crisis)
 │   │   ├── store.ts               # localStorage store (useSyncExternalStore)
+│   │   ├── content-client.ts      # browser cache of /content/[lang]/[chapter] files
+│   │   ├── search.ts  continuation.ts  # search + "sentence continues in 12.14" helpers
 │   │   ├── streak.ts              # pure streak/day logic (unit-tested)
 │   │   ├── share-card.ts          # canvas story image
 │   │   ├── speech.ts              # text-to-speech
@@ -106,29 +117,34 @@ gita-scroll/
 └── tests/                         # node:test, no extra deps
 ```
 
-## Adding a new chapter (e.g. Chapter 3)
+## Content workflow
 
-1. Download the dataset (public domain, Unlicense) and import:
+1. Sanskrit + transliteration (public domain, Unlicense) is imported for all 18 chapters:
    ```bash
-   curl -sSL -o /tmp/gita/verse.json https://raw.githubusercontent.com/gita/gita/main/data/verse.json
-   npm run import:sanskrit -- /tmp/gita/verse.json 3
+   curl -sSL -o /some/dir/verse.json https://raw.githubusercontent.com/gita/gita/main/data/verse.json
+   npm run import:sanskrit -- /some/dir/verse.json 1 2 3 … 18
    ```
-2. Create `src/content/explanations/chapter-03.ts` (copy the chapter-02 shape: `meaning`, `lesson` ≤ 90 chars, `moods`, `highlight`).
-3. Register it in `SOURCES` in `src/lib/gita.ts`.
-4. Run `npm run check`. The build throws if any verse is missing an explanation.
+   `scripts/import-sanskrit.mjs` fixes known source errors (lines drifting between verses, missing ॐ in 17.23, unsplit lines); tests keep them fixed.
+2. `src/content/explanations/chapter-XX.ts` is the Hinglish base: `meaning`, `lesson` (≤ 90 chars), `moods`, `highlight`.
+3. `src/content/translations/{en,hi}/chapter-XX.ts` hold the English and Hindi `meaning` + `lesson` for the same verses.
+   A meaning that starts/ends with "…" or "—" continues in the neighbouring verse; translations keep the same markers.
+4. Run `npm run check`. Tests fail if any verse is missing in any language, a lesson is too long, or markers don't match.
 
 ## Content & copyright
 
 - **Sanskrit text + transliteration**: from [gita/gita](https://github.com/gita/gita) (Unlicense / public domain).
 - **Hinglish meanings and lessons**: written fresh for this app. No published translation (Gita Press, ISKCON, etc.) is copied.
-- ⚠️ Before a public launch, get the explanations reviewed once by a Gita scholar.
+- ⚠️ Before a public launch, get the explanations reviewed once by a Gita scholar, and the Hindi read once by a native editor.
 
 ## Gita se poochho — how it works
 
-- `POST /api/ask` → `src/lib/ask/claude.ts` calls **Claude Opus 5.5** (`claude-opus-5-5`, effort `medium`) with:
+- `POST /api/ask` (`{ question, lang, history }`) → `src/lib/ask/claude.ts` calls **Claude Opus 5.5** (`claude-opus-5-5`, effort `medium`) with:
   - **Structured outputs** (`output_config.format` JSON schema) → always valid JSON, validated again with zod.
   - The full verse catalog in the system prompt with **prompt caching** (identical bytes every request → cheap repeat calls).
   - **Server-side refusal fallback** (`fallbacks: "default"`), returned ids are checked against the catalog (no invented verses).
+  - **Reply language** as a mid-conversation system message after the user's question, so the cached prompt is shared by all three languages.
+  - **Follow-ups:** up to 4 earlier turns are sent back as plain text (no thinking blocks), validated with zod on the server.
+- Cost (Opus 5.5, ~70K-token cached catalog): roughly $0.04–0.05 per question once the cache is warm; the first question after ~5 idle minutes rewrites the cache (~$0.35).
 - Safety: model sets `crisis`; a keyword check is a second safety net → UI shows Tele-MANAS (14416) and 112 first.
 - No key / API error / refusal → **offline answer** from `local-matcher.ts` (keyword → mood → famous shloks).
 - Rate limit: 12 questions / 10 min per IP (in-memory; use Upstash/Redis when running multiple instances).
@@ -141,12 +157,20 @@ Deploy on Vercel and set:
 
 ## Roadmap
 
-- [x] Chapters 2, 3, 18
-- [ ] Chapters 1, 4–17 content (same workflow)
-- [x] "Gita se poochho" AI guide (framed as a guide, not as Krishna)
-- [ ] Chat history for "Poochho" + follow-up questions
-- [ ] Pre-recorded / TTS-generated audio files (better Sanskrit pronunciation)
-- [ ] Video reels per shlok (via the concept/reel engine) for Instagram growth
-- [ ] Login + cloud sync (Supabase), push notification for "Aaj ka shlok"
+**Phase 1 — core app (done)**
+- [x] All 18 chapters, 701 shloks (Sanskrit + Hinglish meaning + lesson + moods)
+- [x] English + हिन्दी versions of the whole app and all content, with a language switcher
+- [x] "Gita se poochho" with follow-up questions and on-device history
+- [x] Search, per-chapter content loading, offline content cache
+
+**Phase 2 — accounts + database**
+- [ ] Login with NextAuth (email + password, forgot password, Google)
+- [ ] Database (e.g. Postgres): users, streak, read shloks, bookmarks, Ask history synced from the phone
+
+**Phase 3 — launch**
+- [ ] Push to GitHub, deploy on Vercel (`ANTHROPIC_API_KEY`, `NEXT_PUBLIC_SITE_URL`)
+
+**Later**
+- [ ] Pre-recorded audio (better Sanskrit pronunciation), push notification for "Aaj ka shlok"
 - [ ] Quiz, chapter badges, family streaks
 - [ ] Premium (₹49–99/month) with **clear trial-end reminders** (the #1 complaint in other Gita apps)

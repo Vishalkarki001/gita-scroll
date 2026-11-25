@@ -1,0 +1,613 @@
+[
+  {
+    "chapter": 1,
+    "verse": 1,
+    "speaker": "dhritarashtra",
+    "sanskrit": [
+      "धर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः।",
+      "मामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय ॥"
+    ],
+    "transliteration": [
+      "dharma-kṣhetre kuru-kṣhetre samavetā yuyutsavaḥ",
+      "māmakāḥ pāṇḍavāśhchaiva kimakurvata sañjaya"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 2,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "दृष्ट्वा तु पाण्डवानीकं व्यूढं दुर्योधनस्तदा।",
+      "आचार्यमुपसङ्गम्य राजा वचनमब्रवीत् ॥"
+    ],
+    "transliteration": [
+      "dṛiṣhṭvā tu pāṇḍavānīkaṁ vyūḍhaṁ duryodhanastadā",
+      "āchāryamupasaṅgamya rājā vachanamabravīt"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 3,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "पश्यैतां पाण्डुपुत्राणामाचार्य महतीं चमूम्।",
+      "व्यूढां द्रुपदपुत्रेण तव शिष्येण धीमता ॥"
+    ],
+    "transliteration": [
+      "paśhyaitāṁ pāṇḍu-putrāṇām āchārya mahatīṁ chamūm",
+      "vyūḍhāṁ drupada-putreṇa tava śhiṣhyeṇa dhīmatā"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 4,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "अत्र शूरा महेष्वासा भीमार्जुनसमा युधि।",
+      "युयुधानो विराटश्च द्रुपदश्च महारथः ॥"
+    ],
+    "transliteration": [
+      "atra śhūrā maheṣhvāsā bhīmārjuna-samā yudhi",
+      "yuyudhāno virāṭaśhcha drupadaśhcha mahā-rathaḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 5,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "धृष्टकेतुश्चेकितानः काशिराजश्च वीर्यवान्।",
+      "पुरुजित्कुन्तिभोजश्च शैब्यश्च नरपुङ्गवः ॥"
+    ],
+    "transliteration": [
+      "dhṛiṣhṭaketuśhchekitānaḥ kāśhirājaśhcha vīryavān",
+      "purujit kuntibhojaśhcha śhaibyaśhcha nara-puṅgavaḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 6,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "युधामन्युश्च विक्रान्त उत्तमौजाश्च वीर्यवान्।",
+      "सौभद्रो द्रौपदेयाश्च सर्व एव महारथाः ॥"
+    ],
+    "transliteration": [
+      "yudhāmanyuśhcha vikrānta uttamaujāśhcha vīryavān",
+      "saubhadro draupadeyāśhcha sarva eva mahā-rathāḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 7,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "अस्माकं तु विशिष्टा ये तान्निबोध द्विजोत्तम।",
+      "नायका मम सैन्यस्य संज्ञार्थं तान्ब्रवीमि ते ॥"
+    ],
+    "transliteration": [
+      "asmākaṁ tu viśhiṣhṭā ye tānnibodha dwijottama",
+      "nāyakā mama sainyasya sanjñārthaṁ tānbravīmi te"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 8,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "भवान्भीष्मश्च कर्णश्च कृपश्च समितिञ्जयः।",
+      "अश्वत्थामा विकर्णश्च सौमदत्तिस्तथैव च ॥"
+    ],
+    "transliteration": [
+      "bhavānbhīṣhmaśhcha karṇaśhcha kṛipaśhcha samitiñjayaḥ",
+      "aśhvatthāmā vikarṇaśhcha saumadattis tathaiva cha"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 9,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "अन्ये च बहवः शूरा मदर्थे त्यक्तजीविताः।",
+      "नानाशस्त्रप्रहरणाः सर्वे युद्धविशारदाः ॥"
+    ],
+    "transliteration": [
+      "anye cha bahavaḥ śhūrā madarthe tyaktajīvitāḥ",
+      "nānā-śhastra-praharaṇāḥ sarve yuddha-viśhāradāḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 10,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "अपर्याप्तं तदस्माकं बलं भीष्माभिरक्षितम्।",
+      "पर्याप्तं त्विदमेतेषां बलं भीमाभिरक्षितम् ॥"
+    ],
+    "transliteration": [
+      "aparyāptaṁ tadasmākaṁ balaṁ bhīṣhmābhirakṣhitam",
+      "paryāptaṁ tvidameteṣhāṁ balaṁ bhīmābhirakṣhitam"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 11,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "अयनेषु च सर्वेषु यथाभागमवस्थिताः।",
+      "भीष्ममेवाभिरक्षन्तु भवन्तः सर्व एव हि ॥"
+    ],
+    "transliteration": [
+      "ayaneṣhu cha sarveṣhu yathā-bhāgamavasthitāḥ",
+      "bhīṣhmamevābhirakṣhantu bhavantaḥ sarva eva hi"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 12,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "तस्य संजनयन्हर्षं कुरुवृद्धः पितामहः।",
+      "सिंहनादं विनद्योच्चैः शङ्खं दध्मौ प्रतापवान् ॥"
+    ],
+    "transliteration": [
+      "tasya sañjanayan harṣhaṁ kuru-vṛiddhaḥ pitāmahaḥ",
+      "siṁha-nādaṁ vinadyochchaiḥ śhaṅkhaṁ dadhmau pratāpavān"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 13,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "ततः शङ्खाश्च भेर्यश्च पणवानकगोमुखाः।",
+      "सहसैवाभ्यहन्यन्त स शब्दस्तुमुलोऽभवत् ॥"
+    ],
+    "transliteration": [
+      "tataḥ śhaṅkhāśhcha bheryaśhcha paṇavānaka-gomukhāḥ",
+      "sahasaivābhyahanyanta sa śhabdastumulo ’bhavat"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 14,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "ततः श्वेतैर्हयैर्युक्ते महति स्यन्दने स्थितौ।",
+      "माधवः पाण्डवश्चैव दिव्यौ शङ्खौ प्रदध्मतुः ॥"
+    ],
+    "transliteration": [
+      "tataḥ śhvetairhayairyukte mahati syandane sthitau",
+      "mādhavaḥ pāṇḍavaśhchaiva divyau śhaṅkhau pradadhmatuḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 15,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "पाञ्चजन्यं हृषीकेशो देवदत्तं धनंजयः।",
+      "पौण्ड्रं दध्मौ महाशङ्खं भीमकर्मा वृकोदरः ॥"
+    ],
+    "transliteration": [
+      "pāñchajanyaṁ hṛiṣhīkeśho devadattaṁ dhanañjayaḥ",
+      "pauṇḍraṁ dadhmau mahā-śhaṅkhaṁ bhīma-karmā vṛikodaraḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 16,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "अनन्तविजयं राजा कुन्तीपुत्रो युधिष्ठिरः।",
+      "नकुलः सहदेवश्च सुघोषमणिपुष्पकौ ॥"
+    ],
+    "transliteration": [
+      "anantavijayaṁ rājā kuntī-putro yudhiṣhṭhiraḥ",
+      "nakulaḥ sahadevaśhcha sughoṣha-maṇipuṣhpakau"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 17,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "काश्यश्च परमेष्वासः शिखण्डी च महारथः।",
+      "धृष्टद्युम्नो विराटश्च सात्यकिश्चापराजितः ॥"
+    ],
+    "transliteration": [
+      "kāśhyaśhcha parameṣhvāsaḥ śhikhaṇḍī cha mahā-rathaḥ",
+      "dhṛiṣhṭadyumno virāṭaśhcha sātyakiśh chāparājitaḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 18,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "द्रुपदो द्रौपदेयाश्च सर्वशः पृथिवीपते।",
+      "सौभद्रश्च महाबाहुः शङ्खान्दध्मुः पृथक्पृथक् ॥"
+    ],
+    "transliteration": [
+      "drupado draupadeyāśhcha sarvaśhaḥ pṛithivī-pate",
+      "saubhadraśhcha mahā-bāhuḥ śhaṅkhāndadhmuḥ pṛithak pṛithak"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 19,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "स घोषो धार्तराष्ट्राणां हृदयानि व्यदारयत्।",
+      "नभश्च पृथिवीं चैव तुमुलो व्यनुनादयन् ॥"
+    ],
+    "transliteration": [
+      "sa ghoṣho dhārtarāṣhṭrāṇāṁ hṛidayāni vyadārayat",
+      "nabhaśhcha pṛithivīṁ chaiva tumulo nunādayan"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 20,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "अथ व्यवस्थितान् दृष्ट्वा धार्तराष्ट्रान्कपिध्वजः।",
+      "प्रवृत्ते शस्त्रसंपाते धनुरुद्यम्य पाण्डवः ॥"
+    ],
+    "transliteration": [
+      "atha vyavasthitān dṛiṣhṭvā dhārtarāṣhṭrān kapi-dhwajaḥ",
+      "pravṛitte śhastra-sampāte dhanurudyamya pāṇḍavaḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 21,
+    "speaker": "arjun",
+    "sanskrit": [
+      "हृषीकेशं तदा वाक्यमिदमाह महीपते।",
+      "सेनयोरुभयोर्मध्ये रथं स्थापय मेऽच्युत ॥"
+    ],
+    "transliteration": [
+      "hṛiṣhīkeśhaṁ tadā vākyam idam āha mahī-pate",
+      "senayor ubhayor madhye rathaṁ sthāpaya me ’chyuta"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 22,
+    "speaker": "arjun",
+    "sanskrit": [
+      "यावदेतान्निरीक्षेऽहं योद्धुकामानवस्थितान्।",
+      "कैर्मया सह योद्धव्यमस्मिन्रणसमुद्यमे ॥"
+    ],
+    "transliteration": [
+      "yāvadetān nirīkṣhe ’haṁ yoddhu-kāmān avasthitān",
+      "kairmayā saha yoddhavyam asmin raṇa-samudyame"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 23,
+    "speaker": "arjun",
+    "sanskrit": [
+      "योत्स्यमानानवेक्षेऽहं य एतेऽत्र समागताः।",
+      "धार्तराष्ट्रस्य दुर्बुद्धेर्युद्धे प्रियचिकीर्षवः ॥"
+    ],
+    "transliteration": [
+      "yotsyamānān avekṣhe ’haṁ ya ete ’tra samāgatāḥ",
+      "dhārtarāṣhṭrasya durbuddher yuddhe priya-chikīrṣhavaḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 24,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "एवमुक्तो हृषीकेशो गुडाकेशेन भारत।",
+      "सेनयोरुभयोर्मध्ये स्थापयित्वा रथोत्तमम् ॥"
+    ],
+    "transliteration": [
+      "evam ukto hṛiṣhīkeśho guḍākeśhena bhārata",
+      "senayor ubhayor madhye sthāpayitvā rathottamam"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 25,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "भीष्मद्रोणप्रमुखतः सर्वेषां च महीक्षिताम्।",
+      "उवाच पार्थ पश्यैतान्समवेतान्कुरूनिति ॥"
+    ],
+    "transliteration": [
+      "bhīṣhma-droṇa-pramukhataḥ sarveṣhāṁ cha mahī-kṣhitām",
+      "uvācha pārtha paśhyaitān samavetān kurūn iti"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 26,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "तत्रापश्यत्स्थितान्पार्थः पितृ़नथ पितामहान्।",
+      "आचार्यान्मातुलान्भ्रातृ़न्पुत्रान्पौत्रान्सखींस्तथा ॥"
+    ],
+    "transliteration": [
+      "tatrāpaśhyat sthitān pārthaḥ pitṝīn atha pitāmahān",
+      "āchāryān mātulān bhrātṝīn putrān pautrān sakhīṁs tathā"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 27,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "श्वशुरान्सुहृदश्चैव सेनयोरुभयोरपि।",
+      "तान्समीक्ष्य स कौन्तेयः सर्वान्बन्धूनवस्थितान् ॥"
+    ],
+    "transliteration": [
+      "śhvaśhurān suhṛidaśh chaiva senayor ubhayor api",
+      "tān samīkṣhya sa kaunteyaḥ sarvān bandhūn avasthitān"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 28,
+    "speaker": "arjun",
+    "sanskrit": [
+      "कृपया परयाऽऽविष्टो विषीदन्निदमब्रवीत्।",
+      "दृष्ट्वेमं स्वजनं कृष्ण युयुत्सुं समुपस्थितम् ॥"
+    ],
+    "transliteration": [
+      "kṛipayā parayāviṣhṭo viṣhīdann idam abravīt",
+      "dṛiṣhṭvemaṁ sva-janaṁ kṛiṣhṇa yuyutsuṁ samupasthitam"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 29,
+    "speaker": "arjun",
+    "sanskrit": [
+      "सीदन्ति मम गात्राणि मुखं च परिशुष्यति।",
+      "वेपथुश्च शरीरे मे रोमहर्षश्च जायते ॥"
+    ],
+    "transliteration": [
+      "sīdanti mama gātrāṇi mukhaṁ cha pariśhuṣhyati",
+      "vepathuśh cha śharīre me roma-harṣhaśh cha jāyate"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 30,
+    "speaker": "arjun",
+    "sanskrit": [
+      "गाण्डीवं स्रंसते हस्तात्त्वक्चैव परिदह्यते।",
+      "न च शक्नोम्यवस्थातुं भ्रमतीव च मे मनः ॥"
+    ],
+    "transliteration": [
+      "gāṇḍīvaṁ sraṁsate hastāt tvak chaiva paridahyate",
+      "na cha śhaknomy avasthātuṁ bhramatīva cha me manaḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 31,
+    "speaker": "arjun",
+    "sanskrit": [
+      "निमित्तानि च पश्यामि विपरीतानि केशव।",
+      "न च श्रेयोऽनुपश्यामि हत्वा स्वजनमाहवे ॥"
+    ],
+    "transliteration": [
+      "nimittāni cha paśhyāmi viparītāni keśhava",
+      "na cha śhreyo ’nupaśhyāmi hatvā sva-janam āhave"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 32,
+    "speaker": "arjun",
+    "sanskrit": [
+      "न काङ्क्षे विजयं कृष्ण न च राज्यं सुखानि च।",
+      "किं नो राज्येन गोविन्द किं भोगैर्जीवितेन वा ॥"
+    ],
+    "transliteration": [
+      "na kāṅkṣhe vijayaṁ kṛiṣhṇa na cha rājyaṁ sukhāni cha",
+      "kiṁ no rājyena govinda kiṁ bhogair jīvitena vā"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 33,
+    "speaker": "arjun",
+    "sanskrit": [
+      "येषामर्थे काङ्क्षितं नो राज्यं भोगाः सुखानि च।",
+      "त इमेऽवस्थिता युद्धे प्राणांस्त्यक्त्वा धनानि च ॥"
+    ],
+    "transliteration": [
+      "yeṣhām arthe kāṅkṣhitaṁ no rājyaṁ bhogāḥ sukhāni cha",
+      "ta ime ’vasthitā yuddhe prāṇāṁs tyaktvā dhanāni cha"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 34,
+    "speaker": "arjun",
+    "sanskrit": [
+      "आचार्याः पितरः पुत्रास्तथैव च पितामहाः।",
+      "मातुलाः श्चशुराः पौत्राः श्यालाः सम्बन्धिनस्तथा ॥"
+    ],
+    "transliteration": [
+      "āchāryāḥ pitaraḥ putrās tathaiva cha pitāmahāḥ",
+      "mātulāḥ śhvaśhurāḥ pautrāḥ śhyālāḥ sambandhinas tathā"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 35,
+    "speaker": "arjun",
+    "sanskrit": [
+      "एतान्न हन्तुमिच्छामि घ्नतोऽपि मधुसूदन।",
+      "अपि त्रैलोक्यराज्यस्य हेतोः किं नु महीकृते ॥"
+    ],
+    "transliteration": [
+      "etān na hantum ichchhāmi ghnato ’pi madhusūdana",
+      "api trailokya-rājyasya hetoḥ kiṁ nu mahī-kṛite"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 36,
+    "speaker": "arjun",
+    "sanskrit": [
+      "निहत्य धार्तराष्ट्रान्नः का प्रीतिः स्याज्जनार्दन।",
+      "पापमेवाश्रयेदस्मान्हत्वैतानाततायिनः ॥"
+    ],
+    "transliteration": [
+      "nihatya dhārtarāṣhṭrān naḥ kā prītiḥ syāj janārdana",
+      "pāpam evāśhrayed asmān hatvaitān ātatāyinaḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 37,
+    "speaker": "arjun",
+    "sanskrit": [
+      "तस्मान्नार्हा वयं हन्तुं धार्तराष्ट्रान्स्वबान्धवान्।",
+      "स्वजनं हि कथं हत्वा सुखिनः स्याम माधव ॥"
+    ],
+    "transliteration": [
+      "tasmān nārhā vayaṁ hantuṁ dhārtarāṣhṭrān sa-bāndhavān",
+      "sva-janaṁ hi kathaṁ hatvā sukhinaḥ syāma mādhava"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 38,
+    "speaker": "arjun",
+    "sanskrit": [
+      "यद्यप्येते न पश्यन्ति लोभोपहतचेतसः।",
+      "कुलक्षयकृतं दोषं मित्रद्रोहे च पातकम् ॥"
+    ],
+    "transliteration": [
+      "yady apy ete na paśhyanti lobhopahata-chetasaḥ",
+      "kula-kṣhaya-kṛitaṁ doṣhaṁ mitra-drohe cha pātakam"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 39,
+    "speaker": "arjun",
+    "sanskrit": [
+      "कथं न ज्ञेयमस्माभिः पापादस्मान्निवर्तितुम्।",
+      "कुलक्षयकृतं दोषं प्रपश्यद्भिर्जनार्दन ॥"
+    ],
+    "transliteration": [
+      "kathaṁ na jñeyam asmābhiḥ pāpād asmān nivartitum",
+      "kula-kṣhaya-kṛitaṁ doṣhaṁ prapaśhyadbhir janārdana"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 40,
+    "speaker": "arjun",
+    "sanskrit": [
+      "कुलक्षये प्रणश्यन्ति कुलधर्माः सनातनाः।",
+      "धर्मे नष्टे कुलं कृत्स्नमधर्मोऽभिभवत्युत ॥"
+    ],
+    "transliteration": [
+      "kula-kṣhaye praṇaśhyanti kula-dharmāḥ sanātanāḥ",
+      "dharme naṣhṭe kulaṁ kṛitsnam adharmo ’bhibhavaty uta"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 41,
+    "speaker": "arjun",
+    "sanskrit": [
+      "अधर्माभिभवात्कृष्ण प्रदुष्यन्ति कुलस्त्रियः।",
+      "स्त्रीषु दुष्टासु वार्ष्णेय जायते वर्णसङ्करः ॥"
+    ],
+    "transliteration": [
+      "adharmābhibhavāt kṛiṣhṇa praduṣhyanti kula-striyaḥ",
+      "strīṣhu duṣhṭāsu vārṣhṇeya jāyate varṇa-saṅkaraḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 42,
+    "speaker": "arjun",
+    "sanskrit": [
+      "सङ्करो नरकायैव कुलघ्नानां कुलस्य च।",
+      "पतन्ति पितरो ह्येषां लुप्तपिण्डोदकक्रियाः ॥"
+    ],
+    "transliteration": [
+      "saṅkaro narakāyaiva kula-ghnānāṁ kulasya cha",
+      "patanti pitaro hy eṣhāṁ lupta-piṇḍodaka-kriyāḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 43,
+    "speaker": "arjun",
+    "sanskrit": [
+      "दोषैरेतैः कुलघ्नानां वर्णसङ्करकारकैः।",
+      "उत्साद्यन्ते जातिधर्माः कुलधर्माश्च शाश्वताः ॥"
+    ],
+    "transliteration": [
+      "doṣhair etaiḥ kula-ghnānāṁ varṇa-saṅkara-kārakaiḥ",
+      "utsādyante jāti-dharmāḥ kula-dharmāśh cha śhāśhvatāḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 44,
+    "speaker": "arjun",
+    "sanskrit": [
+      "उत्सन्नकुलधर्माणां मनुष्याणां जनार्दन।",
+      "नरकेऽनियतं वासो भवतीत्यनुशुश्रुम ॥"
+    ],
+    "transliteration": [
+      "utsanna-kula-dharmāṇāṁ manuṣhyāṇāṁ janārdana",
+      "narake ‘niyataṁ vāso bhavatītyanuśhuśhruma"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 45,
+    "speaker": "arjun",
+    "sanskrit": [
+      "अहो बत महत्पापं कर्तुं व्यवसिता वयम्।",
+      "यद्राज्यसुखलोभेन हन्तुं स्वजनमुद्यताः ॥"
+    ],
+    "transliteration": [
+      "aho bata mahat pāpaṁ kartuṁ vyavasitā vayam",
+      "yad rājya-sukha-lobhena hantuṁ sva-janam udyatāḥ"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 46,
+    "speaker": "arjun",
+    "sanskrit": [
+      "यदि मामप्रतीकारमशस्त्रं शस्त्रपाणयः।",
+      "धार्तराष्ट्रा रणे हन्युस्तन्मे क्षेमतरं भवेत् ॥"
+    ],
+    "transliteration": [
+      "yadi mām apratīkāram aśhastraṁ śhastra-pāṇayaḥ",
+      "dhārtarāṣhṭrā raṇe hanyus tan me kṣhemataraṁ bhavet"
+    ]
+  },
+  {
+    "chapter": 1,
+    "verse": 47,
+    "speaker": "sanjay",
+    "sanskrit": [
+      "एवमुक्त्वाऽर्जुनः संख्ये रथोपस्थ उपाविशत्।",
+      "विसृज्य सशरं चापं शोकसंविग्नमानसः ॥"
+    ],
+    "transliteration": [
+      "evam uktvārjunaḥ saṅkhye rathopastha upāviśhat",
+      "visṛijya sa-śharaṁ chāpaṁ śhoka-saṁvigna-mānasaḥ"
+    ]
+  }
+]

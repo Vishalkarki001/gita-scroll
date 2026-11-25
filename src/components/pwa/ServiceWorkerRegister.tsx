@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
+import { useI18n } from "@/i18n/client";
 
 /**
  * Registers /sw.js (production only) and shows a small "naya version" bar when an update
@@ -9,6 +10,7 @@ import { RefreshCw } from "lucide-react";
  */
 export function ServiceWorkerRegister() {
   const [waiting, setWaiting] = useState<ServiceWorker | null>(null);
+  const { t } = useI18n();
 
   useEffect(() => {
     if (process.env.NODE_ENV !== "production" || !("serviceWorker" in navigator)) return;
@@ -43,13 +45,13 @@ export function ServiceWorkerRegister() {
   return (
     <div role="status" className="fade-up fixed inset-x-0 bottom-[calc(var(--nav-h)+env(safe-area-inset-bottom)+12px)] z-50 mx-auto flex max-w-md justify-center px-4">
       <div className="flex items-center gap-3 rounded-full bg-ink py-2 pr-2 pl-4 text-sm text-surface shadow-lg">
-        App ka naya version aaya hai
+        {t.system.update}
         <button
           type="button"
           onClick={() => waiting.postMessage({ type: "SKIP_WAITING" })}
           className="flex items-center gap-1.5 rounded-full bg-accent px-3 py-1.5 font-semibold text-on-accent"
         >
-          <RefreshCw size={14} aria-hidden /> Refresh
+          <RefreshCw size={14} aria-hidden /> {t.system.refresh}
         </button>
       </div>
     </div>
