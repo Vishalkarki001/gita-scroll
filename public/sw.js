@@ -5,7 +5,7 @@
  * - A new version waits until the user taps "Refresh" (SKIP_WAITING message).
  * Bump VERSION when the caching logic changes.
  */
-const VERSION = "v5";
+const VERSION = "v6";
 const STATIC_CACHE = `gita-static-${VERSION}`;
 const PAGE_CACHE = `gita-pages-${VERSION}`;
 const CONTENT_CACHE = `gita-content-${VERSION}`;
@@ -80,7 +80,9 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          if (res.ok) {
+          // Never keep personal pages (e.g. signed-in views later) on the device.
+          const cc = (res.headers.get("Cache-Control") || "").toLowerCase();
+          if (res.ok && !cc.includes("private") && !cc.includes("no-store")) {
             const copy = res.clone();
             caches.open(PAGE_CACHE).then((cache) => cache.put(request, copy));
           }

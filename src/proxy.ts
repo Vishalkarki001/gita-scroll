@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { LANG_COOKIE } from "@/i18n/config";
+import { LANG_COOKIE, sameSitePath } from "@/i18n/config";
 
 /**
  * Language routing:
@@ -15,13 +15,14 @@ export function proxy(request: NextRequest) {
   if (first === "en" || first === "hi") return NextResponse.next();
 
   if (first === "hl") {
-    const clean = pathname.slice(3) || "/";
+    const clean = sameSitePath(pathname.slice(3));
     return NextResponse.redirect(new URL(`${clean}${search}`, request.url), 308);
   }
 
   const preferred = request.cookies.get(LANG_COOKIE)?.value;
   if (preferred === "en" || preferred === "hi") {
-    const target = pathname === "/" ? `/${preferred}` : `/${preferred}${pathname}`;
+    const path = sameSitePath(pathname);
+    const target = path === "/" ? `/${preferred}` : `/${preferred}${path}`;
     return NextResponse.redirect(new URL(`${target}${search}`, request.url), 307);
   }
 

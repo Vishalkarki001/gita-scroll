@@ -12,6 +12,8 @@ export interface AskHistoryTurn {
   guidance: string;
   crisis: boolean;
   picks: { id: string; why: string }[];
+  /** Server signature from the AskResponse; turns without a valid one are ignored. */
+  sig?: string;
 }
 
 /** Body of POST /api/ask */
@@ -30,6 +32,8 @@ export interface AskResponse {
   guidance: string;
   /** `why` is empty in offline mode (no personalised reason available). */
   results: { shlok: Shlok; why: string }[];
+  /** HMAC over this turn — sent back with follow-ups so the server can trust the history. */
+  sig?: string;
 }
 
 export interface AskError {

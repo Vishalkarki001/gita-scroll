@@ -118,5 +118,6 @@ export function toHistory(turns: AskTurn[], max: number): AskHistoryTurn[] {
     guidance: t.answer.guidance,
     crisis: t.answer.crisis,
     picks: t.answer.results.map((r) => ({ id: r.shlok.id, why: r.why })),
+    sig: t.answer.sig,
   }));
 }

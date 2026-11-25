@@ -47,3 +47,15 @@ test("fmt fills placeholders", () => {
   assert.equal(fmt("{n} din ki streak", { n: 3 }), "3 din ki streak");
   assert.equal(fmt("Adhyay {c} · Shlok {v}", { c: 2, v: 47 }), "Adhyay 2 · Shlok 47");
 });
+
+test("sameSitePath never produces a path another host could hide in", async () => {
+  const { sameSitePath } = await import("../src/i18n/config.ts");
+  assert.equal(sameSitePath("//evil.com"), "/evil.com");
+  assert.equal(sameSitePath("/\\evil.com"), "/evil.com");
+  assert.equal(sameSitePath(""), "/");
+  assert.equal(sameSitePath("/chapters/2"), "/chapters/2");
+  assert.equal(localize("en", "//evil.com"), "/en/evil.com");
+  for (const p of ["//evil.com", "/\\evil.com", "///x"]) {
+    assert.equal(new URL(sameSitePath(p), "https://gita.example").host, "gita.example", p);
+  }
+});

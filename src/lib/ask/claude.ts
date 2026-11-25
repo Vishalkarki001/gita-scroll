@@ -49,10 +49,11 @@ const OUTPUT_SCHEMA = {
   additionalProperties: false,
 } as const;
 
+// Bounds keep the endpoint from being used as a general-purpose text generator.
 const AnswerSchema = z.object({
   crisis: z.boolean(),
-  guidance: z.string().min(1),
-  picks: z.array(z.object({ id: z.string(), why: z.string() })),
+  guidance: z.string().min(1).max(1500),
+  picks: z.array(z.object({ id: z.string().max(8), why: z.string().max(400) })),
 });
 
 export type ClaudeAnswer = z.infer<typeof AnswerSchema>;
@@ -90,7 +91,8 @@ function historyMessages(history: AskHistoryTurn[]): Anthropic.Beta.BetaMessageP
 export async function askClaude(question: string, history: AskHistoryTurn[] = [], lang: Lang = "hl"): Promise<ClaudeAnswer | null> {
   const response = await getClient().beta.messages.create({
     model: MODEL,
-    max_tokens: 16000,
+    // Thinking + a ~150-word JSON reply fit easily; a low cap bounds the cost of any single call.
+    max_tokens: 4000,
     // On a safety decline, the API retries on a fallback model inside the same call.
     betas: ["server-side-fallback-2026-07-01"],
     fallbacks: "default",

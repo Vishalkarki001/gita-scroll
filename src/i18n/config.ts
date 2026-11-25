@@ -22,9 +22,17 @@ export const LANG_META: Record<Lang, { label: string; short: string; htmlLang: s
   hi: { label: "हिन्दी", short: "हिन्दी", htmlLang: "hi", ogLocale: "hi_IN", speechLang: "hi-IN" },
 };
 
+/**
+ * Always a path on this site: exactly one leading "/". Guards redirects against
+ * "//evil.com" or "/\\evil.com", which browsers read as another host.
+ */
+export function sameSitePath(path: string): string {
+  return "/" + path.replace(/^[/\\]+/, "");
+}
+
 /** "/chapters" in English → "/en/chapters"; in Hinglish it stays "/chapters". */
 export function localize(lang: Lang, path: string): Route {
-  const clean = path.startsWith("/") ? path : `/${path}`;
+  const clean = sameSitePath(path);
   if (lang === DEFAULT_LANG) return clean as Route;
   return (clean === "/" ? `/${lang}` : `/${lang}${clean}`) as Route;
 }
