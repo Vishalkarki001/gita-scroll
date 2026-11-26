@@ -58,6 +58,47 @@ The look is based on a hand-written Gita manuscript (pothi), not a generic app t
 - Install card on the Meri Yatra page: the native prompt on Android/Chrome, and "Share → Add to Home Screen" steps on iPhone.
 - Service worker: offline pages and an `/offline` fallback. When a new version is waiting, the app shows **"Naya version aaya — Refresh"** instead of silently keeping a stale build.
 
+## Accounts, database & admin (Supabase)
+
+Reading the Gita never needs an account. Signing in keeps the streak, saved shloks, read shloks and settings
+in the account, on every phone. Same pattern as RepUp: **Supabase Auth + supabase-js + Row Level Security +
+SQL migrations** (no ORM).
+
+| Piece | Where |
+|---|---|
+| Login, sign-up, forgot / reset password, Google | `src/components/auth/*`, `/login`, `/reset-password`, `src/app/api/auth/callback/route.ts` |
+| Profile (name, photo 256 px WebP, password, delete account) | `src/components/account/*`, `src/lib/account.ts` |
+| Sync (merge on sign-in, then live writes; reads batched every ~30 s) | `src/lib/sync.ts`, `src/lib/progress-merge.ts` |
+| Validation (zod) | `src/lib/auth-validation.ts` (+ database `check` constraints) |
+| Admin panel (dashboard, users, logins, activity, block / rename / delete) | `/admin`, `src/components/admin/*`, `src/lib/admin-api.ts` |
+| Database schema, RLS, functions | `supabase/migrations/*.sql` |
+| Branded auth emails | `supabase/email-templates/*.html` |
+
+**Security model**
+- **Database = the real gate.** Every table has RLS ("only your own rows"); anonymous visitors get no access at all.
+  Users may update only specific columns; ids, photo URLs and sizes are checked by `check` constraints.
+- **Proxy = the front door** (`src/proxy.ts`). Verifies and refreshes the session JWT (`getClaims`), keeps
+  `/reset-password` and `/admin` for signed-in users, checks the admin role in the database for `/admin`, and marks
+  signed-in responses `private, no-store`.
+- **Admins** only through database functions that check `is_admin()` themselves; every admin action goes to
+  `admin_audit`. A user can't make themselves admin (no column privilege + a trigger). The last admin can't be
+  removed; deleting a user needs their exact email.
+- The secret key is **never** used by the app (only by local scripts).
+
+**Supabase dashboard — one-time setup (by the owner)**
+1. **Authentication → URL Configuration:** Site URL = your live URL (now `http://localhost:3000`); Redirect URLs:
+   `http://localhost:3000/**` and later `https://<your-domain>/**`.
+2. **Authentication → Emails → Templates:** paste `supabase/email-templates/confirm-signup.html` into *Confirm signup*
+   and `reset-password.html` into *Reset password* (links use `token_hash`, so they work on any phone).
+3. **Authentication → Providers → Email:** minimum password length **8**.
+4. **Before launch — Authentication → Emails → SMTP:** add your own SMTP (e.g. Resend). Supabase's built-in email is
+   only for testing (very low hourly limit).
+5. **Google login (optional):** Google Cloud Console → OAuth client (Web), redirect URI
+   `https://<project-ref>.supabase.co/auth/v1/callback`; then Authentication → Providers → Google, paste ID + secret.
+6. **Make yourself admin** (SQL editor): `update public.profiles set role = 'admin' where email = 'you@example.com';`
+7. **GitHub → Settings → Secrets → Actions:** `SUPABASE_DB_PASSWORD`, so `.github/workflows/supabase-migrations.yml`
+   applies new migrations on every push to `main`.
+
 ## Commands
 
 ```bash
@@ -65,7 +106,10 @@ npm run dev          # http://localhost:3000
 npm run build        # production build (~2,350 pages prerendered: 3 languages × 701 shloks + feeds)
 npm start
 npm run check        # typecheck + lint + tests
-npm test             # node:test (streak, content + translations for all 18 chapters, search, i18n, AI matcher)
+npm test             # node:test (streak, content + translations, search, i18n, accounts/merge, AI matcher)
+npm run test:rls     # security test against the real Supabase: 55 checks (needs .env with the secret key)
+npm run loadtest:site            # k6: anonymous readers (BASE=…, PEAK=…)
+RATE=100 npm run loadtest:db     # k6: signed-in readers' batched writes to Supabase
 npm run icons        # regenerate app icons (needs Python Pillow)
 ```
 
@@ -163,9 +207,12 @@ Deploy on Vercel and set:
 - [x] "Gita se poochho" with follow-up questions and on-device history
 - [x] Search, per-chapter content loading, offline content cache
 
-**Phase 2 — accounts + database**
-- [ ] Login with NextAuth (email + password, forgot password, Google)
-- [ ] Database (e.g. Postgres): users, streak, read shloks, bookmarks, Ask history synced from the phone
+**Phase 2 — accounts + database (done)**
+- [x] Supabase Auth: email + password, forgot / reset password, Google (switch on in the dashboard)
+- [x] Profile: name, photo, password change, delete account
+- [x] Sync: streak, read shloks, saved shloks, settings (Ask history stays on the phone by design)
+- [x] Admin panel: dashboard, users, sign-ins, activity, audit log
+- [x] Security: RLS + proxy + 55-check security test, gitleaks, database linter
 
 **Phase 3 — launch**
 - [ ] Push to GitHub, deploy on Vercel (`ANTHROPIC_API_KEY`, `NEXT_PUBLIC_SITE_URL`)

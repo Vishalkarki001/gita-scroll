@@ -8,6 +8,7 @@ import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
 import { LANGS, LANG_META, localize } from "@/i18n/config";
 import { getI18n, getLang } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
+import { AccountBoot } from "@/components/account/AccountBoot";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -60,6 +61,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           </div>
           <ThemeWatcher />
           <ServiceWorkerRegister />
+          <AccountBoot />
         </I18nProvider>
       </body>
     </html>

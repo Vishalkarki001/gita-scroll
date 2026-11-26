@@ -4,8 +4,8 @@ import { useSyncExternalStore } from "react";
 import { EMPTY_STREAK, registerActivity, toDayKey, type StreakState } from "./streak";
 
 /**
- * Tiny client store persisted to localStorage (no account needed for the MVP).
- * Shaped so it can later sync to a database table per user.
+ * Tiny client store persisted to localStorage. Works without an account; when someone is signed in,
+ * src/lib/sync.ts listens to the events below and mirrors each change to their account.
  */
 
 export interface Settings {
@@ -47,6 +47,28 @@ const DEFAULT_STATE: AppState = {
 let state: AppState = DEFAULT_STATE;
 let loaded = false;
 const listeners = new Set<() => void>();
+
+/** What changed, for the account sync (only changes a person made, not syncs applied from the server). */
+export type StoreEvent =
+  | { type: "bookmark"; id: string; saved: boolean }
+  | { type: "read"; id: string; day: string }
+  | { type: "settings"; settings: Settings }
+  | { type: "reset" };
+
+const eventListeners = new Set<(e: StoreEvent) => void>();
+export function onStoreEvent(listener: (e: StoreEvent) => void): () => void {
+  eventListeners.add(listener);
+  return () => eventListeners.delete(listener);
+}
+function notify(e: StoreEvent) {
+  for (const l of eventListeners) l(e);
+}
+
+/** The current state outside React (for the sync). */
+export function getAppState(): AppState {
+  ensureLoaded();
+  return state;
+}
 
 function load(): AppState {
   try {
@@ -142,18 +164,23 @@ export function useToday(): string | null {
 
 export const actions = {
   toggleBookmark(id: string) {
+    ensureLoaded();
+    const saved = !state.bookmarks.includes(id);
     setState((s) => ({
       ...s,
-      bookmarks: s.bookmarks.includes(id) ? s.bookmarks.filter((b) => b !== id) : [id, ...s.bookmarks],
+      bookmarks: saved ? [id, ...s.bookmarks] : s.bookmarks.filter((b) => b !== id),
     }));
+    notify({ type: "bookmark", id, saved });
   },
 
   /** Called when a shlok card has been on screen long enough to count as read. */
   markRead(id: string) {
+    const day = toDayKey(new Date());
+    let counted = false;
     setState((s) => {
-      const day = toDayKey(new Date());
       const todayIds = s.today.day === day ? s.today.ids : [];
       if (todayIds.includes(id)) return s;
+      counted = true;
       return {
         ...s,
         readIds: s.readIds.includes(id) ? s.readIds : [...s.readIds, id],
@@ -161,6 +188,7 @@ export const actions = {
         today: { day, ids: [...todayIds, id] },
       };
     });
+    if (counted) notify({ type: "read", id, day });
   },
 
   savePosition(feedKey: string, id: string) {
@@ -169,6 +197,7 @@ export const actions = {
 
   updateSettings(patch: Partial<Settings>) {
     setState((s) => ({ ...s, settings: { ...s.settings, ...patch } }));
+    notify({ type: "settings", settings: state.settings });
   },
 
   markOnboarded() {
@@ -177,5 +206,23 @@ export const actions = {
 
   resetProgress() {
     setState((s) => ({ ...DEFAULT_STATE, bookmarks: s.bookmarks, settings: s.settings, onboarded: true }));
+    notify({ type: "reset" });
+  },
+
+  // ---- used by the account sync (no events: these come from the server) ----
+
+  /** Take the merged progress from the account. */
+  applySynced(progress: Pick<AppState, "bookmarks" | "readIds" | "streak" | "today">) {
+    setState((s) => ({ ...s, ...progress }));
+  },
+
+  /** Settings saved in the account (another device may have changed them). */
+  applySyncedSettings(settings: Settings) {
+    setState((s) => ({ ...s, settings }));
+  },
+
+  /** Signing out: this account's progress leaves the phone (shared phones stay private). */
+  forgetProgress() {
+    setState((s) => ({ ...DEFAULT_STATE, settings: s.settings, onboarded: s.onboarded }));
   },
 };

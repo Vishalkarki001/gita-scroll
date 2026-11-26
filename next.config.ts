@@ -2,6 +2,10 @@ import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
 
+/** Supabase (accounts, profile photos) and Google account pictures. */
+const SUPABASE = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
+const GOOGLE_PHOTOS = "https://lh3.googleusercontent.com";
+
 /**
  * Content-Security-Policy without nonces (pages are static). Next's inline bootstrap scripts need
  * 'unsafe-inline'; everything else is limited to this site. See the Next.js CSP guide.
@@ -10,9 +14,9 @@ const CSP = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' blob: data:",
+  `img-src 'self' blob: data: ${SUPABASE} ${GOOGLE_PHOTOS}`.trim(),
   "font-src 'self'",
-  "connect-src 'self'",
+  `connect-src 'self' ${SUPABASE}`.trim(),
   "media-src 'self' blob:",
   "worker-src 'self'",
   "manifest-src 'self'",

@@ -1,0 +1,64 @@
+# Applies new database migrations (supabase/migrations/*.sql) to the live Supabase project.
+#
+# Runs when a push to main changes supabase/migrations/ (or this file), and can also be started
+# by hand: GitHub → Actions → "Database migrations" → Run workflow.
+#
+# Needs one repository secret (GitHub → Settings → Secrets and variables → Actions):
+#   SUPABASE_DB_PASSWORD   – the project's database password
+#
+# Only migrations that haven't been applied yet are run, in filename order. If one fails, the job
+# stops and nothing after it runs (the website keeps working).
+#
+# Connects through Supabase's connection pooler (IPv4): GitHub runners have no IPv6, and the
+# direct database address is IPv6-only.
+
+name: Database migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/**"
+      - ".github/workflows/supabase-migrations.yml"
+  workflow_dispatch:
+
+# Never run two migration jobs at the same time.
+concurrency:
+  group: supabase-migrations
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: rcddhgcptvnnsdtizxrk
+      SUPABASE_POOLER_HOST: aws-1-ap-south-1.pooler.supabase.com
+      # Refuse to talk to the database without encryption.
+      PGSSLMODE: require
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.4.0
+
+      - name: Build the database address
+        run: |
+          if [ -z "$SUPABASE_DB_PASSWORD" ]; then
+            echo "::error::Add SUPABASE_DB_PASSWORD in GitHub → Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+          PASS=$(python3 -c 'import os, urllib.parse; print(urllib.parse.quote(os.environ["SUPABASE_DB_PASSWORD"], safe=""))')
+          echo "::add-mask::$PASS"
+          echo "DB_URL=postgresql://postgres.${SUPABASE_PROJECT_ID}:${PASS}@${SUPABASE_POOLER_HOST}:5432/postgres" >> "$GITHUB_ENV"
+
+      - name: Show what will run
+        run: supabase db push --dry-run --remote="$DB_URL"
+
+      - name: Apply new migrations
+        run: supabase db push --remote="$DB_URL" --yes

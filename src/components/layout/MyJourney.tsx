@@ -11,6 +11,7 @@ import { toDeva } from "@/lib/devanagari";
 import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 import { Diya, Frame } from "@/components/ui/Brand";
 import { InstallCard } from "@/components/pwa/InstallCard";
+import { AccountCard } from "@/components/account/AccountCard";
 import { switchLanguage } from "./LanguageSwitcher";
 import { fmt, LANGS, LANG_META } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
@@ -108,6 +109,8 @@ export function MyJourney({ daily: pool, total }: { daily: DailyPick[]; total: n
 
   return (
     <div className="space-y-8 px-5 pt-5 pb-12">
+      <AccountCard />
+
       {/* Aaj ka shlok */}
       <Link href={daily ? shlokPath(daily, lang) : href("/")} className="group relative block rounded-sm bg-surface px-6 py-7 shadow-[0_1px_0_var(--line)]">
         <Frame inset={6} />

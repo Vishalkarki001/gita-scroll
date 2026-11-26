@@ -11,10 +11,15 @@
     "test": "node --test tests/*.test.ts",
     "check": "npm run typecheck && npm run lint && npm test",
     "import:sanskrit": "node scripts/import-sanskrit.mjs",
-    "icons": "python3 scripts/generate-icons.py"
+    "icons": "python3 scripts/generate-icons.py",
+    "test:rls": "node --env-file=.env scripts/test-rls.mjs",
+    "loadtest:site": "k6 run loadtest/site.js",
+    "loadtest:db": "node --env-file=.env scripts/loadtest-db.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.13.0",
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.119.2",
     "lucide-react": "^1.78.0",
     "next": "16.4.6",
     "react": "19.3.0",

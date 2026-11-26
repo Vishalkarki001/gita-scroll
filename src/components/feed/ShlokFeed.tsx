@@ -39,6 +39,8 @@ interface Props {
 export function ShlokFeed({ ids, initial, feedKey, title, subtitle, backHref, brand, resume = true }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const restoredRef = useRef(false);
+  /** Card we're scrolling back to after a reload; reading/position tracking waits for it. */
+  const restoreTargetRef = useRef<number | null>(null);
   const [activeIndex, setActiveIndex] = useState(0);
   const [loadFailed, setLoadFailed] = useState(false);
   const [retry, setRetry] = useState(0);
@@ -55,7 +57,10 @@ export function ShlokFeed({ ids, initial, feedKey, title, subtitle, backHref, br
     const savedId = positions[feedKey];
     const idx = savedId ? ids.indexOf(savedId) : -1;
     const el = containerRef.current;
-    if (idx > 0 && el) el.scrollTo({ top: idx * el.clientHeight, behavior: "instant" });
+    if (idx > 0 && el) {
+      restoreTargetRef.current = idx;
+      el.scrollTo({ top: idx * el.clientHeight, behavior: "instant" });
+    }
   }, [hydrated, resume, positions, feedKey, ids]);
 
   // Fetch the adhyay files for the cards around the active one.
@@ -90,13 +95,19 @@ export function ShlokFeed({ ids, initial, feedKey, title, subtitle, backHref, br
   const activeId = ids[activeIndex];
   const activeLoaded = activeId !== undefined && getShlok(activeId) !== undefined;
   useEffect(() => {
-    if (!activeId || !restoredRef.current) return;
+    // Runs again once hydrated (restoredRef is set by the effect above in the same pass), so the
+    // first card on screen counts as read too.
+    if (!hydrated || !activeId || !restoredRef.current) return;
+    if (restoreTargetRef.current !== null) {
+      if (activeIndex !== restoreTargetRef.current) return; // still scrolling back to the saved card
+      restoreTargetRef.current = null;
+    }
     if (resume) actions.savePosition(feedKey, activeId);
     if (activeIndex > 0) actions.markOnboarded();
     if (!activeLoaded) return;
     const t = setTimeout(() => actions.markRead(activeId), READ_AFTER_MS);
     return () => clearTimeout(t);
-  }, [activeId, activeLoaded, activeIndex, feedKey, resume]);
+  }, [hydrated, activeId, activeLoaded, activeIndex, feedKey, resume]);
 
   // Keyboard: ↑/↓ or j/k on desktop.
   useEffect(() => {
