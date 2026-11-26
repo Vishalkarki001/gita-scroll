@@ -149,6 +149,43 @@ try {
   ok("admin actions are written to the audit log", (audit ?? []).some((a) => a.action === "renamed"));
   await admin.from("profiles").update({ role: "user" }).eq("id", B.id);
 
+  // ---- Gita se poochho: saved chats + daily limit ----
+  const anAsk = await anon.rpc("ask_begin", { p_chat: null, p_question: "Exam ka stress hai" });
+  ok("anonymous can't ask", Boolean(anAsk.error), anAsk.error?.code);
+  const q1 = await A.client.rpc("ask_begin", { p_chat: null, p_question: "Exam ka stress hai" });
+  ok("ask_begin starts a chat and counts the question", !q1.error && q1.data?.chat_id && q1.data?.used === 1 && q1.data?.limit === 20, q1.error?.message);
+  const chatA = q1.data?.chat_id;
+  const fin = await A.client.rpc("ask_finish", { p_turn: q1.data?.turn_id, p_guidance: "Saans lo", p_picks: [{ id: "2.47", why: "x" }], p_crisis: false, p_source: "ai", p_sig: null });
+  ok("ask_finish saves the answer", !fin.error, fin.error?.message);
+  const seeA = await A.client.from("ask_turns").select("guidance").eq("chat_id", chatA);
+  ok("A reads their own chat", seeA.data?.[0]?.guidance === "Saans lo");
+  const seeB = await B.client.from("ask_turns").select("*").eq("chat_id", chatA);
+  ok("B can't read A's chat", !seeB.error && seeB.data.length === 0);
+  const chatsB = await B.client.from("ask_chats").select("*");
+  ok("B sees no chats of A", !chatsB.error && chatsB.data.length === 0);
+  const contB = await B.client.rpc("ask_begin", { p_chat: chatA, p_question: "B ka sawaal" });
+  ok("B can't add a question to A's chat", Boolean(contB.error), contB.error?.code);
+  const finB = await B.client.rpc("ask_finish", { p_turn: q1.data?.turn_id, p_guidance: "hacked", p_picks: [], p_crisis: false, p_source: "ai", p_sig: null });
+  const stillA = await admin.from("ask_turns").select("guidance").eq("id", q1.data?.turn_id).single();
+  ok("B can't overwrite A's answer", !finB.error && stillA.data?.guidance === "Saans lo");
+  const insDirect = await A.client.from("ask_turns").insert({ chat_id: chatA, user_id: A.id, question: "seedha insert" });
+  ok("nobody can insert questions directly (limit can't be skipped)", Boolean(insDirect.error), insDirect.error?.code);
+  const updDirect = await A.client.from("ask_turns").update({ created_at: "2020-01-01" }).eq("chat_id", chatA).select();
+  ok("nobody can backdate questions to reset the count", Boolean(updDirect.error) || (updDirect.data ?? []).length === 0, updDirect.error?.code);
+  const delB = await B.client.from("ask_chats").delete().eq("id", chatA).select();
+  ok("B can't delete A's chat", (delB.data ?? []).length === 0);
+  // Parallel burst: 25 more questions at once → exactly 19 more get through (20 per day).
+  const burst = await Promise.all(Array.from({ length: 25 }, (_, i) => A.client.rpc("ask_begin", { p_chat: null, p_question: `Sawaal number ${i}` })));
+  const passed = burst.filter((r) => !r.error && r.data?.turn_id).length;
+  const limited = burst.filter((r) => r.data?.limited).length;
+  ok("daily limit holds under a parallel burst (20/day)", passed === 19 && limited === 6, `passed ${passed}, limited ${limited}`);
+  const usage = await A.client.rpc("ask_usage");
+  ok("ask_usage reports 20/20", usage.data?.used === 20 && usage.data?.limit === 20, JSON.stringify(usage.data));
+  const usageB = await B.client.rpc("ask_usage");
+  ok("…B's count is separate", usageB.data?.used === 0);
+  const delOwn = await A.client.from("ask_chats").delete().eq("id", chatA).select();
+  ok("A can delete their own chat", (delOwn.data ?? []).length === 1);
+
   // ---- reset + delete ----
   const rs = await B.client.rpc("reset_my_progress");
   ok("reset_my_progress works", !rs.error, rs.error?.message);
@@ -160,6 +197,8 @@ try {
   ok("…and B is untouched", Boolean(bAlive.data?.user));
   const aRows = await admin.from("bookmarks").select("*").eq("user_id", A.id);
   ok("…A's data was deleted with the account", (aRows.data ?? []).length === 0);
+  const aChats = await admin.from("ask_chats").select("id").eq("user_id", A.id);
+  ok("…and A's Ask chats too", (aChats.data ?? []).length === 0);
 } catch (e) {
   results.push("CRASH  " + e.message);
 } finally {

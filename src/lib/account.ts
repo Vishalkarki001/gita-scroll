@@ -6,6 +6,8 @@ import { actions } from "./store";
 import { flushReads, forgetSyncState, listenForChanges, noAccount, startSync, stopSync } from "./sync";
 import { supabase } from "./supabase/client";
 import { isSupabaseConfigured } from "./supabase/env";
+import { isPublicPath } from "./auth-routes";
+import { localize, splitLangPath } from "@/i18n/config";
 import { checkPhoto, cleanName, type FormError } from "./auth-validation";
 
 /** Who is signed in. Name and photo come from the `profiles` row (editable in the app). */
@@ -85,6 +87,29 @@ function onSignedOut() {
   stopSync();
   noAccount();
   set({ status: "signedOut" });
+  goToLogin();
+}
+
+/**
+ * The app is members-only. The proxy already turns signed-out requests away; this covers a session
+ * that ends while a page is open (expired, revoked, signed out in another tab).
+ */
+function goToLogin() {
+  if (leaving || !isSupabaseConfigured || !navigator.onLine) return; // offline: the server can't be asked anyway
+  const { lang, path } = splitLangPath(window.location.pathname);
+  if (isPublicPath(path) || path === "/reset-password") return;
+  const next = path === "/" ? "" : `?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
+  window.location.replace(localize(lang, "/login") + next);
+}
+
+/** Set while signOut() runs: it picks the next page itself. */
+let leaving = false;
+
+/** Offline copies of members-only pages and content leave the phone with the account. */
+async function clearOfflineCopies() {
+  if (!("caches" in window)) return;
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => k.startsWith("gita-pages-") || k.startsWith("gita-content-")).map((k) => caches.delete(k)));
 }
 
 let started = false;
@@ -124,6 +149,7 @@ export function initAccount() {
 
 /** Sign out: this account's progress leaves the phone (shared phones stay private). */
 export async function signOut(goTo: string): Promise<void> {
+  leaving = true;
   await flushReads().catch(() => undefined); // queued reads go to the account first
   stopSync();
   forgetSyncState();
@@ -133,6 +159,7 @@ export async function signOut(goTo: string): Promise<void> {
   } catch {
     // "local" sign-out clears this device's session even when the network call fails.
   }
+  await clearOfflineCopies().catch(() => undefined);
   window.location.assign(goTo);
 }
 

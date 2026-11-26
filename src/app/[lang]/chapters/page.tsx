@@ -30,6 +30,7 @@ export default async function ChaptersPage() {
         kicker="अनुक्रमणिका"
         title={t.chapters.title}
         subtitle={subtitle}
+        width="wide"
         action={
           <Link href={localize(lang, "/search")} aria-label={t.common.search} className="rounded-full p-2 hover:bg-surface-2">
             <Search size={19} aria-hidden />
@@ -37,7 +38,7 @@ export default async function ChaptersPage() {
         }
       />
 
-      <ol className="px-5 pb-10">
+      <ol className="mx-auto w-full max-w-5xl px-5 pb-10 md:grid md:grid-cols-2 md:gap-x-10 md:px-8">
         {chapters.map((c) => {
           const open = available.has(c.number);
           const body = (
@@ -76,7 +77,7 @@ export default async function ChaptersPage() {
           return (
             <li key={c.number} className="border-b border-line">
               {open ? (
-                <Link href={chapterPath(c.number, lang)} className="group flex gap-3 py-5 transition-colors hover:bg-surface/60">
+                <Link href={chapterPath(c.number, lang)} className="group -mx-2 flex h-full gap-3 rounded-lg px-2 py-5 transition-colors hover:bg-surface/60">
                   {body}
                 </Link>
               ) : (

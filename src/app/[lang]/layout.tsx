@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { BottomNav } from "@/components/layout/BottomNav";
+import { SideNav } from "@/components/layout/SideNav";
 import { ThemeWatcher } from "@/components/layout/ThemeWatcher";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { displayFont, sanskritFont, uiFont } from "@/lib/fonts";
@@ -9,6 +10,7 @@ import { LANGS, LANG_META, localize } from "@/i18n/config";
 import { getI18n, getLang } from "@/i18n/server";
 import { I18nProvider } from "@/i18n/client";
 import { AccountBoot } from "@/components/account/AccountBoot";
+import { Toaster } from "@/components/ui/sonner";
 import "../globals.css";
 
 export function generateStaticParams() {
@@ -55,13 +57,18 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       </head>
       <body className="paper h-dvh overflow-hidden font-sans text-[15px]">
         <I18nProvider lang={lang}>
-          <div className="relative mx-auto flex h-full max-w-md flex-col md:border-x md:border-line">
-            <main className="relative min-h-0 flex-1">{children}</main>
-            <BottomNav />
+          {/* Phones: one column + bottom bar. Tablets/desktops: side bar + wide content. */}
+          <div className="flex h-full">
+            <SideNav />
+            <div className="relative flex min-w-0 flex-1 flex-col">
+              <main className="relative min-h-0 flex-1">{children}</main>
+              <BottomNav />
+            </div>
           </div>
           <ThemeWatcher />
           <ServiceWorkerRegister />
           <AccountBoot />
+          <Toaster />
         </I18nProvider>
       </body>
     </html>

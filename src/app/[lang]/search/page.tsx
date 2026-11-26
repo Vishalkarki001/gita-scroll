@@ -17,7 +17,9 @@ export default async function SearchPage() {
   return (
     <div className="scroll-area h-full overflow-y-auto">
       <PageHeader kicker="अन्वेषण" title={t.meta.search} backHref={localize(lang, "/chapters")} />
-      <SearchShloks verseCounts={VERSE_COUNTS} />
+      <div className="mx-auto w-full max-w-2xl md:px-3">
+        <SearchShloks verseCounts={VERSE_COUNTS} />
+      </div>
     </div>
   );
 }

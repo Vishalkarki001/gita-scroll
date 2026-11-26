@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { LANG_COOKIE, localize, sameSitePath, splitLangPath } from "@/i18n/config";
+import { isPublicPath } from "@/lib/auth-routes";
 import { isSupabaseConfigured, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 /**
@@ -12,20 +13,19 @@ import { isSupabaseConfigured, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/li
  *      If someone picked English or Hindi earlier (cookie), a plain URL redirects to their language.
  *    - /hl/… typed by hand redirects to the clean URL.
  *
- * 2. Authentication (the server's front door)
- *    - When the browser carries a Supabase session, the JWT is verified (signature + expiry) and
- *      refreshed here, and the response is marked private so no cache ever shares it.
- *    - Pages that need an account (/reset-password, /admin) send signed-out visitors to the login
- *      page; /login sends signed-in people on to their profile.
+ * 2. Authentication (the server's front door) — the app is members-only
+ *    - Every page and every adhyay content file needs a login. The session JWT is verified
+ *      (signature + expiry) and refreshed here on every request; responses are marked private.
+ *    - Signed out: pages redirect to /login (remembering where you were going), content files
+ *      answer 401. Only /login, /offline and link-preview images are open (see auth-routes.ts).
+ *    - /login sends signed-in people on to the feed.
  *    - /admin is for admins only: the role is read from the database with the user's own session,
  *      and everyone else is sent back to their profile. (The admin functions check again.)
- *    Reading the Gita never needs an account, so anonymous visitors skip all of this.
  *    The data itself is protected separately by Row Level Security in the database, so even a
  *    request that skips this page entirely can only ever reach the signed-in user's own rows.
+ *    /api/ask checks the session itself (API routes don't pass through here).
  */
 
-/** Pages only reachable when signed in (path without the language prefix). */
-const SIGNED_IN_ONLY = ["/reset-password", "/admin"];
 const ADMIN_ONLY = ["/admin"];
 /** Pages a signed-in person is sent away from. */
 const SIGNED_OUT_ONLY = ["/login"];
@@ -48,12 +48,15 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url, 307);
   }
 
+  // Adhyay content files (/content/<lang>/<n>): no language routing, but the same login check.
+  const isContent = first === "content";
+
   // ---- 1. language ----
-  if (first === "hl") {
+  if (!isContent && first === "hl") {
     const clean = sameSitePath(pathname.slice(3));
     return NextResponse.redirect(new URL(`${clean}${search}`, request.url), 308);
   }
-  if (first !== "en" && first !== "hi") {
+  if (!isContent && first !== "en" && first !== "hi") {
     const preferred = request.cookies.get(LANG_COOKIE)?.value;
     if (preferred === "en" || preferred === "hi") {
       const path = sameSitePath(pathname);
@@ -62,14 +65,31 @@ export async function proxy(request: NextRequest) {
     }
   }
   // Hinglish pages are served from the hidden /hl segment.
-  const rewriteTo = first === "en" || first === "hi" ? null : new URL(`/hl${pathname === "/" ? "" : pathname}${search}`, request.url);
+  const rewriteTo = isContent || first === "en" || first === "hi" ? null : new URL(`/hl${pathname === "/" ? "" : pathname}${search}`, request.url);
   const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
 
   // ---- 2. authentication ----
   const { lang, path } = splitLangPath(pathname);
-  const guarded = SIGNED_IN_ONLY.includes(path) || SIGNED_OUT_ONLY.includes(path);
+  const isPublic = !isContent && isPublicPath(path);
   const withSession = hasSessionCookie(request);
-  if (!isSupabaseConfigured || (!guarded && !withSession)) return pass();
+  if (!isSupabaseConfigured) return pass(); // local preview without a database: nothing to check against
+  if (isPublic && !withSession) return pass();
+
+  const toLogin = () => {
+    // An expired / already-used reset link lands without a session: say so on the login page.
+    if (path === "/reset-password") return localize(lang, "/login?error=link");
+    const login = new URL(localize(lang, "/login"), request.url);
+    const back = `${pathname}${search}`;
+    if (path !== "/" && path !== "/login") login.searchParams.set("next", back);
+    return login.pathname + login.search;
+  };
+  // No session cookie at all: no need to ask anyone.
+  if (!withSession && !isPublic) {
+    if (isContent) return Response.json({ error: "login required" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    const res = NextResponse.redirect(new URL(toLogin(), request.url), 307);
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  }
 
   let response = pass();
   let cookiesChanged = false;
@@ -103,8 +123,11 @@ export async function proxy(request: NextRequest) {
     return res;
   };
 
-  if (!signedIn && SIGNED_IN_ONLY.includes(path)) return redirectTo(localize(lang, "/login?error=link"));
-  if (signedIn && SIGNED_OUT_ONLY.includes(path)) return redirectTo(safeNext(searchParams.get("next"), localize(lang, "/me")));
+  if (!signedIn && !isPublic) {
+    if (isContent) return Response.json({ error: "login required" }, { status: 401, headers: { "Cache-Control": "no-store" } });
+    return redirectTo(toLogin());
+  }
+  if (signedIn && SIGNED_OUT_ONLY.includes(path)) return redirectTo(safeNext(searchParams.get("next"), localize(lang, "/")));
 
   if (ADMIN_ONLY.includes(path)) {
     let admin = false;
@@ -118,12 +141,15 @@ export async function proxy(request: NextRequest) {
     response.headers.set("X-Robots-Tag", "noindex, nofollow");
   }
 
-  // A response that carries (or refreshes) someone's session must never be cached for anyone else.
-  if (withSession || cookiesChanged) response.headers.set("Cache-Control", "private, no-store");
+  // Members-only responses are never shared by a CDN. One that refreshes the session cookie is not
+  // stored at all; the rest may be kept by the member's own phone for offline reading.
+  if (cookiesChanged) response.headers.set("Cache-Control", "private, no-store");
+  else if (signedIn) response.headers.set("Cache-Control", "private, no-cache");
   return response;
 }
 
 export const config = {
-  // Pages only: skip API, content files, Next internals, the service worker and any file with an extension.
-  matcher: ["/((?!api|content|_next|sw\\.js|icons|manifest\\.webmanifest|.*\\..*).*)"],
+  // Pages + adhyay content files. Skips API routes (they check the session themselves), Next internals,
+  // the service worker and any file with an extension (icons, fonts, manifest).
+  matcher: ["/((?!api|_next|sw\\.js|icons|manifest\\.webmanifest|.*\\..*).*)"],
 };

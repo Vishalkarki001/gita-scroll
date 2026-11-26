@@ -38,7 +38,7 @@ export function Activity({ items }: { items: AdminActivity[] }) {
           </button>
         ))}
       </div>
-      <ol className="mt-3 divide-y divide-line rounded-xl border border-line bg-surface">
+      <ol className="mt-3 max-w-3xl divide-y divide-line rounded-xl border border-line bg-surface">
         {shown.length === 0 && <li className="p-4 text-sm text-muted">Abhi kuch nahi.</li>}
         {shown.map((a, i) => {
           const Icon = KINDS[a.kind]?.icon ?? ShieldCheck;

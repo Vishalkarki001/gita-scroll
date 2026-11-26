@@ -77,9 +77,9 @@ export function AdminApp() {
   }
 
   return (
-    <div className="px-5 pt-4 pb-12">
+    <div className="px-5 pt-4 pb-12 md:px-5">
       <div className="flex items-center gap-2">
-        <div role="tablist" className="grid flex-1 grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1">
+        <div role="tablist" className="grid flex-1 grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1 md:max-w-md md:flex-none md:basis-md">
           {(
             [
               ["dashboard", "Dashboard"],
@@ -93,7 +93,7 @@ export function AdminApp() {
               role="tab"
               aria-selected={tab === k}
               onClick={() => setTab(k)}
-              className={`rounded-full py-1.5 text-xs font-semibold ${tab === k ? "bg-surface text-ink shadow-sm" : "text-muted"}`}
+              className={`rounded-full py-1.5 text-xs font-semibold md:text-sm ${tab === k ? "bg-surface text-ink shadow-sm" : "text-muted"}`}
             >
               {label}
             </button>

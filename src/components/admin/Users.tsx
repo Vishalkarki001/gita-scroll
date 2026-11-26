@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import { Ban, ChevronDown, KeyRound, Loader2, Pencil, Search, Shield, ShieldOff, Trash2, Unlock } from "lucide-react";
+import { toast } from "sonner";
 import { adminApi, type AdminLogin, type AdminUser } from "@/lib/admin-api";
 import { Avatar } from "@/components/account/Avatar";
 import { ago, dateLabel, dateTime, LANGUAGE_NAMES } from "./format";
@@ -28,11 +29,11 @@ export function Users({ users, meId, onChanged }: { users: AdminUser[]; meId: st
           onChange={(e) => setQ(e.target.value)}
           placeholder="Email ya naam se dhoondho"
           aria-label="Users dhoondho"
-          className="h-10 w-full rounded-full border border-line bg-surface pr-4 pl-10 text-sm focus:border-accent/60 focus:outline-none"
+          className="h-10 w-full rounded-full border border-line bg-surface pr-4 pl-10 text-sm focus:border-accent/60 focus:outline-none md:max-w-md"
         />
       </div>
       <p className="mt-2 text-xs text-muted">{shown.length} users · sabse haal mein active upar</p>
-      <ul className="mt-2 space-y-2">
+      <ul className="mt-2 grid items-start gap-2 lg:grid-cols-2">
         {shown.map((u) => (
           <UserRow key={u.id} u={u} isMe={u.id === meId} open={open === u.id} onToggle={() => setOpen(open === u.id ? null : u.id)} onChanged={onChanged} />
         ))}
@@ -51,16 +52,17 @@ function Badge({ children, tone = "muted" }: { children: React.ReactNode; tone?:
 
 function UserRow({ u, isMe, open, onToggle, onChanged }: { u: AdminUser; isMe: boolean; open: boolean; onToggle: () => void; onChanged: () => void }) {
   const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
   const [logins, setLogins] = useState<AdminLogin[] | null>(null);
 
   async function act(name: string, run: () => Promise<{ error: string | null }>, done: string) {
     setBusy(name);
-    setMessage(null);
     const { error } = await run();
     setBusy(null);
-    setMessage(error ? `Nahi hua: ${error}` : done);
-    if (!error) onChanged();
+    if (error) toast.error(`Nahi hua: ${error}`);
+    else {
+      toast.success(done);
+      onChanged();
+    }
   }
 
   async function toggle() {
@@ -215,11 +217,6 @@ function UserRow({ u, isMe, open, onToggle, onChanged }: { u: AdminUser; isMe: b
             )}
           </div>
           {busy && <Loader2 size={14} className="mt-2 animate-spin text-faint" aria-hidden />}
-          {message && (
-            <p role="status" className="mt-2 text-xs font-semibold text-accent">
-              {message}
-            </p>
-          )}
         </div>
       )}
     </li>

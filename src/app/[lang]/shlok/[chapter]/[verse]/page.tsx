@@ -56,7 +56,7 @@ export default async function ShlokPage({ params }: PageProps<"/[lang]/shlok/[ch
         backHref={chapterPath(shlok.chapter, lang)}
       />
 
-      <article className="pb-12">
+      <article className="mx-auto w-full max-w-2xl pb-12 md:px-3">
         {/* The verse, framed like a manuscript page */}
         <section className="relative mx-4 mt-5 rounded-sm bg-surface px-6 py-10 shadow-[0_1px_0_var(--line),0_12px_30px_-18px_rgb(0_0_0/0.35)]">
           <Frame inset={8} />

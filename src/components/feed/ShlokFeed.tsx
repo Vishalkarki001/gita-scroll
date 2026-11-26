@@ -3,7 +3,7 @@
 import type { Route } from "next";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronUp, RotateCcw } from "lucide-react";
+import { ChevronDown, ChevronUp, RotateCcw } from "lucide-react";
 import type { Shlok } from "@/types/gita";
 import { actions, useAppState, useHydrated } from "@/lib/store";
 import { loadShlokIds, useShlokLookup } from "@/lib/content-client";
@@ -109,18 +109,22 @@ export function ShlokFeed({ ids, initial, feedKey, title, subtitle, backHref, br
     return () => clearTimeout(t);
   }, [hydrated, activeId, activeLoaded, activeIndex, feedKey, resume]);
 
+  /** One card up (-1) or down (1) — used by the keyboard and the desktop buttons. */
+  const step = (dir: 1 | -1) => {
+    const el = containerRef.current;
+    if (el) el.scrollBy({ top: dir * el.clientHeight, behavior: "smooth" });
+  };
+
   // Keyboard: ↑/↓ or j/k on desktop.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (document.querySelector("[role=dialog]")) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      const el = containerRef.current;
-      if (!el) return;
       const dir = e.key === "ArrowDown" || e.key === "j" ? 1 : e.key === "ArrowUp" || e.key === "k" ? -1 : 0;
       if (!dir) return;
       e.preventDefault();
-      el.scrollBy({ top: dir * el.clientHeight, behavior: "smooth" });
+      step(dir);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -129,7 +133,8 @@ export function ShlokFeed({ ids, initial, feedKey, title, subtitle, backHref, br
   const showHint = hydrated && !onboarded && activeIndex === 0 && ids.length > 1;
 
   return (
-    <div className="relative h-full">
+    // Phones: full screen. Bigger screens: a centred reel column, like a phone held up.
+    <div className="relative mx-auto h-full w-full md:max-w-[26rem] lg:max-w-[30rem] md:border-x md:border-line md:shadow-[0_0_60px_-30px_rgb(0_0_0/0.35)]">
       <FeedHeader
         title={title}
         subtitle={subtitle}
@@ -171,8 +176,33 @@ export function ShlokFeed({ ids, initial, feedKey, title, subtitle, backHref, br
         </section>
       </div>
 
+      {/* Mouse users: up/down buttons beside the reel column */}
+      <div className="absolute top-1/2 left-full z-10 ml-4 hidden -translate-y-1/2 flex-col items-center gap-2 md:flex">
+        <button
+          type="button"
+          onClick={() => step(-1)}
+          disabled={activeIndex === 0}
+          aria-label={t.feed.prevCard}
+          title={t.feed.prevCard}
+          className="grid size-11 place-items-center rounded-full border border-line bg-surface text-ink shadow-sm transition hover:border-accent/60 hover:text-accent disabled:opacity-35"
+        >
+          <ChevronUp size={20} aria-hidden />
+        </button>
+        <button
+          type="button"
+          onClick={() => step(1)}
+          disabled={activeIndex >= ids.length}
+          aria-label={t.feed.nextCard}
+          title={t.feed.nextCard}
+          className="grid size-11 place-items-center rounded-full border border-line bg-surface text-ink shadow-sm transition hover:border-accent/60 hover:text-accent disabled:opacity-35"
+        >
+          <ChevronDown size={20} aria-hidden />
+        </button>
+        <p className="mt-1 hidden w-24 text-center text-[11px] leading-snug text-faint lg:block">{t.feed.keysHint}</p>
+      </div>
+
       {showHint && (
-        <div className="pointer-events-none absolute inset-x-0 bottom-36 z-10 flex flex-col items-center text-ink" aria-hidden>
+        <div className="pointer-events-none absolute inset-x-0 bottom-36 z-10 flex flex-col items-center text-ink md:hidden" aria-hidden>
           <ChevronUp className="nudge" size={26} />
           <p className="rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-surface">{t.feed.swipeHint}</p>
         </div>

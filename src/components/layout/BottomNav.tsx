@@ -2,24 +2,17 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CloudSun, Footprints, Library, MessageCircleQuestion, ScrollText } from "lucide-react";
-
 import { splitLangPath } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
-
-const TABS = [
-  { href: "/", key: "feed", icon: ScrollText, match: (p: string) => p === "/" },
-  { href: "/mood", key: "mood", icon: CloudSun, match: (p: string) => p.startsWith("/mood") },
-  { href: "/ask", key: "ask", icon: MessageCircleQuestion, match: (p: string) => p.startsWith("/ask") },
-  { href: "/chapters", key: "chapters", icon: Library, match: (p: string) => p.startsWith("/chapters") || p.startsWith("/shlok") || p.startsWith("/search") },
-  { href: "/me", key: "me", icon: Footprints, match: (p: string) => p.startsWith("/me") || p.startsWith("/saved") },
-] as const;
+import { isPublicPath } from "@/lib/auth-routes";
+import { TABS } from "./nav-tabs";
 
 export function BottomNav() {
   const { t, href: localHref } = useI18n();
   const { path: pathname } = splitLangPath(usePathname());
+  if (isPublicPath(pathname)) return null; // login / offline: nothing behind the menu is open
   return (
-    <nav aria-label={t.nav.label} className="pb-safe relative z-30 shrink-0 border-t border-line bg-bg">
+    <nav aria-label={t.nav.label} className="pb-safe relative z-30 shrink-0 border-t border-line bg-bg md:hidden">
       <ul className="grid h-(--nav-h) grid-cols-5">
         {TABS.map(({ href, key, icon: Icon, match }) => {
           const active = match(pathname);

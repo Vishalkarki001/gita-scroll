@@ -2,14 +2,17 @@
  * - Static build assets (/_next/static, icons, fonts): cache-first (content-hashed).
  * - Adhyay content (/content/LANG/N): stale-while-revalidate — instant + offline, refreshed in the background.
  * - Pages: network-first, falling back to the cached copy, then to /offline.
+ * - The app is members-only: pages and content come from the server only after the login check,
+ *   and the app deletes the page + content caches on logout.
  * - A new version waits until the user taps "Refresh" (SKIP_WAITING message).
  * Bump VERSION when the caching logic changes.
  */
-const VERSION = "v6";
+const VERSION = "v7";
 const STATIC_CACHE = `gita-static-${VERSION}`;
 const PAGE_CACHE = `gita-pages-${VERSION}`;
 const CONTENT_CACHE = `gita-content-${VERSION}`;
-const PRECACHE = ["/", "/offline", "/mood", "/ask", "/chapters", "/search", "/saved", "/me"];
+// Only the public offline page: every other page needs a login, so it is cached when a member opens it.
+const PRECACHE = ["/offline"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -49,7 +52,7 @@ self.addEventListener("fetch", (event) => {
         const hit = await cache.match(request);
         const refresh = fetch(request)
           .then((res) => {
-            if (res.ok) cache.put(request, res.clone());
+            if (res.ok && !res.redirected) cache.put(request, res.clone());
             return res;
           })
           .catch(() => undefined);
@@ -80,9 +83,10 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((res) => {
-          // Never keep personal pages (e.g. signed-in views later) on the device.
+          // Keep a member's pages for offline reading, but never a redirect (e.g. to /login) or a
+          // response marked no-store (one that refreshed the session cookie).
           const cc = (res.headers.get("Cache-Control") || "").toLowerCase();
-          if (res.ok && !cc.includes("private") && !cc.includes("no-store")) {
+          if (res.ok && !res.redirected && !cc.includes("no-store")) {
             const copy = res.clone();
             caches.open(PAGE_CACHE).then((cache) => cache.put(request, copy));
           }

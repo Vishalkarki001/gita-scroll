@@ -14,7 +14,9 @@ export default async function MePage() {
   return (
     <div className="scroll-area h-full overflow-y-auto">
       <PageHeader kicker="मेरी यात्रा" title={t.me.title} subtitle={t.me.subtitle} />
-      <MyJourney daily={getDailyPool(lang)} total={getAllShloks().length} />
+      <div className="mx-auto w-full max-w-2xl md:px-3">
+        <MyJourney daily={getDailyPool(lang)} total={getAllShloks().length} />
+      </div>
     </div>
   );
 }

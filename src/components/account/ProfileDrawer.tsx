@@ -1,13 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Camera, KeyRound, Loader2, Trash2, X } from "lucide-react";
-import { changePassword, deleteAccount, updateProfile, useAccount, type ProfileError } from "@/lib/account";
+import Link from "next/link";
+import { Camera, KeyRound, Loader2, LogOut, ShieldCheck, Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { changePassword, deleteAccount, signOut, updateProfile, useAccount, type ProfileError } from "@/lib/account";
 import { checkNewPassword, checkPhoto, MAX_NAME } from "@/lib/auth-validation";
+import { flash } from "@/lib/flash";
 import { useI18n } from "@/i18n/client";
 import type { Dict } from "@/i18n/dictionaries";
 import { formErrorText } from "@/components/auth/errors";
-import { FormError, PasswordField, primaryButton, secondaryButton, TextField } from "@/components/auth/Fields";
+import { PasswordField, primaryButton, secondaryButton, TextField } from "@/components/auth/Fields";
+import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
 import { Avatar } from "./Avatar";
 
 function profileErrorText(err: ProfileError, t: Dict): string {
@@ -24,45 +28,63 @@ function profileErrorText(err: ProfileError, t: Dict): string {
   }
 }
 
-/** Bottom sheet: name + photo, change password (email accounts), delete account. */
-export function ProfileSheet({ onClose }: { onClose: () => void }) {
+/**
+ * The account drawer (shadcn Drawer): who you are, edit name + photo, change password (email
+ * accounts), admin panel link for admins, logout and delete account. Results show as toasts.
+ */
+export function ProfileDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
   const account = useAccount();
-  const { t } = useI18n();
-  const closeRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    closeRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
-
+  const { t, href } = useI18n();
+  const [leaving, setLeaving] = useState(false);
   if (account.status !== "signedIn") return null;
   const me = account.account;
 
   return (
-    <div className="fixed inset-0 z-50 mx-auto flex max-w-md items-end" role="dialog" aria-modal="true" aria-labelledby="profile-title">
-      <button type="button" aria-label={t.common.close} className="absolute inset-0 bg-ink/45" onClick={onClose} />
-      <div className="sheet-enter paper pb-safe scroll-area relative max-h-[90dvh] w-full overflow-y-auto rounded-t-2xl border-t border-line px-6 pt-3 pb-8">
-        <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
-        <div className="flex items-center justify-between">
-          <h2 id="profile-title" className="font-display text-2xl">
-            {t.account.profileTitle}
-          </h2>
-          <button ref={closeRef} type="button" onClick={onClose} aria-label={t.common.close} className="-mr-2 rounded-full p-2 text-muted hover:bg-surface-2">
-            <X size={20} aria-hidden />
-          </button>
+    <Drawer open={open} onOpenChange={onOpenChange}>
+      <DrawerContent aria-describedby={undefined}>
+        <div className="scroll-area overflow-y-auto px-6 pb-8" data-vaul-no-drag>
+          <DrawerHeader className="px-0">
+            <div className="flex items-center gap-3.5">
+              <Avatar url={me.avatarUrl} label={me.name || me.email} size={52} />
+              <div className="min-w-0">
+                <DrawerTitle className="truncate leading-tight">{me.name || me.email.split("@")[0]}</DrawerTitle>
+                <DrawerDescription className="truncate">{me.email}</DrawerDescription>
+              </div>
+            </div>
+          </DrawerHeader>
+
+          <div className={`grid gap-2 ${me.isAdmin ? "grid-cols-2" : "grid-cols-1"}`}>
+            {me.isAdmin && (
+              <Link href={href("/admin")} onClick={() => onOpenChange(false)} className={`${secondaryButton} h-10`}>
+                <ShieldCheck size={15} aria-hidden /> Admin panel
+              </Link>
+            )}
+            <button
+              type="button"
+              disabled={leaving}
+              className={`${secondaryButton} h-10`}
+              onClick={async () => {
+                setLeaving(true);
+                flash("success", t.auth.logoutDone);
+                await signOut(href("/login"));
+              }}
+            >
+              {leaving ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <LogOut size={15} aria-hidden />} {t.account.logout}
+            </button>
+          </div>
+
+          <hr className="my-6 border-line" />
+          <h3 className="font-display text-xl">{t.account.profileTitle}</h3>
+          <ProfileForm key={me.id} name={me.name ?? ""} avatarUrl={me.avatarUrl} label={me.name || me.email} />
+
+          <hr className="my-7 border-line" />
+          {me.provider === "email" ? <PasswordForm /> : <p className="text-sm text-muted">{t.account.googleNoPassword}</p>}
+
+          <hr className="my-7 border-line" />
+          <DeleteAccount />
         </div>
-
-        <ProfileForm key={me.id} name={me.name ?? ""} avatarUrl={me.avatarUrl} label={me.name || me.email} />
-
-        <hr className="my-7 border-line" />
-        {me.provider === "email" ? <PasswordForm /> : <p className="text-sm text-muted">{t.account.googleNoPassword}</p>}
-
-        <hr className="my-7 border-line" />
-        <DeleteAccount />
-      </div>
-    </div>
+      </DrawerContent>
+    </Drawer>
   );
 }
 
@@ -74,10 +96,8 @@ function ProfileForm({ name: initialName, avatarUrl, label }: { name: string; av
   const [photo, setPhoto] = useState<File | null | undefined>(undefined);
   const [preview, setPreview] = useState<string | null>(avatarUrl);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saved, setSaved] = useState(false);
 
-  // Object URL for the picked file's preview; released when replaced or when the sheet closes.
+  // Object URL for the picked file's preview; released when replaced or when the drawer closes.
   const objectUrl = useRef<string | null>(null);
   const releasePreview = () => {
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
@@ -90,18 +110,16 @@ function ProfileForm({ name: initialName, avatarUrl, label }: { name: string; av
   async function save(e: FormEvent) {
     e.preventDefault();
     if (busy || !changed) return;
-    setError(null);
-    setSaved(false);
     setBusy(true);
     const err = await updateProfile(name, photo);
     setBusy(false);
-    if (err) return setError(profileErrorText(err, t));
+    if (err) return void toast.error(profileErrorText(err, t));
     setPhoto(undefined);
-    setSaved(true);
+    toast.success(t.account.saved);
   }
 
   return (
-    <form onSubmit={save} noValidate className="mt-5 space-y-5">
+    <form onSubmit={save} noValidate className="mt-4 space-y-5">
       <div className="flex items-center gap-4">
         <Avatar url={preview} label={name || label} size={72} />
         <div className="flex flex-col items-start gap-1.5">
@@ -136,8 +154,7 @@ function ProfileForm({ name: initialName, avatarUrl, label }: { name: string; av
             e.target.value = "";
             if (!f) return;
             const bad = checkPhoto(f);
-            if (bad) return setError(formErrorText(bad, t.auth, t.account));
-            setError(null);
+            if (bad) return void toast.error(formErrorText(bad, t.auth, t.account));
             releasePreview();
             objectUrl.current = URL.createObjectURL(f);
             setPreview(objectUrl.current);
@@ -148,12 +165,6 @@ function ProfileForm({ name: initialName, avatarUrl, label }: { name: string; av
 
       <TextField label={t.auth.name} autoComplete="name" maxLength={MAX_NAME} value={name} onChange={(e) => setName(e.target.value)} />
 
-      {error && <FormError>{error}</FormError>}
-      {saved && !changed && (
-        <p role="status" className="text-sm font-semibold text-accent">
-          {t.account.saved}
-        </p>
-      )}
       <button type="submit" className={primaryButton} disabled={busy || !changed}>
         {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
         {t.account.save}
@@ -166,28 +177,24 @@ function PasswordForm() {
   const { t } = useI18n();
   const [current, setCurrent] = useState("");
   const [next, setNext] = useState("");
-  const [confirm, setConfirm] = useState("");
+  const [confirmPw, setConfirmPw] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [done, setDone] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
-    setError(null);
-    setDone(false);
-    if (!current) return setError(t.account.errWrongPassword);
-    const bad = checkNewPassword(next, confirm);
-    if (bad) return setError(formErrorText(bad, t.auth, t.account));
+    if (!current) return void toast.error(t.account.errWrongPassword);
+    const bad = checkNewPassword(next, confirmPw);
+    if (bad) return void toast.error(formErrorText(bad, t.auth, t.account));
     setBusy(true);
     const err = await changePassword(current, next);
     setBusy(false);
-    if (err === "wrongPassword") return setError(t.account.errWrongPassword);
-    if (err) return setError(t.account.errSave);
+    if (err === "wrongPassword") return void toast.error(t.account.errWrongPassword);
+    if (err) return void toast.error(t.account.errSave);
     setCurrent("");
     setNext("");
-    setConfirm("");
-    setDone(true);
+    setConfirmPw("");
+    toast.success(t.account.passwordChanged);
   }
 
   return (
@@ -197,13 +204,7 @@ function PasswordForm() {
       </h3>
       <PasswordField label={t.account.currentPassword} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
       <PasswordField label={t.auth.newPassword} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint={t.auth.passwordHint} />
-      <PasswordField label={t.auth.confirmPassword} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} />
-      {error && <FormError>{error}</FormError>}
-      {done && (
-        <p role="status" className="text-sm font-semibold text-accent">
-          {t.account.passwordChanged}
-        </p>
-      )}
+      <PasswordField label={t.auth.confirmPassword} autoComplete="new-password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} />
       <button type="submit" className={secondaryButton} disabled={busy}>
         {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
         {t.account.changePassword}
@@ -215,28 +216,23 @@ function PasswordForm() {
 function DeleteAccount() {
   const { t, href } = useI18n();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
 
   return (
     <section>
       <h3 className="font-display text-xl">{t.account.deleteTitle}</h3>
       <p className="mt-1 text-sm text-muted">{t.account.deleteText}</p>
-      {error && (
-        <div className="mt-3">
-          <FormError>{error}</FormError>
-        </div>
-      )}
       <button
         type="button"
         disabled={busy}
         onClick={async () => {
           if (!confirm(t.account.deleteConfirm)) return;
           setBusy(true);
-          setError(null);
-          const err = await deleteAccount(href("/"));
+          flash("success", t.account.deleted);
+          const err = await deleteAccount(href("/login"));
           if (err) {
             setBusy(false);
-            setError(t.account.errSave);
+            sessionStorage.removeItem("gita-scroll:flash");
+            toast.error(t.account.errSave);
           }
         }}
         className="mt-3 flex w-full items-center justify-center gap-2 rounded-full border border-accent/50 py-2.5 text-sm font-semibold text-accent hover:bg-accent-soft disabled:opacity-50"

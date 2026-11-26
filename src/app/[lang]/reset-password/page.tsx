@@ -14,7 +14,9 @@ export default async function ResetPasswordPage() {
   return (
     <div className="scroll-area h-full overflow-y-auto">
       <PageHeader kicker="प्रवेश" title={t.auth.resetTitle} backHref={localize(lang, "/me")} />
-      <ResetPasswordScreen />
+      <div className="mx-auto w-full max-w-md">
+        <ResetPasswordScreen />
+      </div>
     </div>
   );
 }

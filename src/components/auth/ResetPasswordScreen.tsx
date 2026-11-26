@@ -3,12 +3,13 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { Check, Loader2 } from "lucide-react";
+import { toast } from "sonner";
 import { setNewPassword } from "@/lib/account";
 import { checkNewPassword } from "@/lib/auth-validation";
 import { useI18n } from "@/i18n/client";
 import { Frame } from "@/components/ui/Brand";
 import { formErrorText } from "./errors";
-import { FormError, PasswordField, primaryButton } from "./Fields";
+import { PasswordField, primaryButton } from "./Fields";
 
 /** After the reset email: the link has signed the person in; here they choose a new password. */
 export function ResetPasswordScreen() {
@@ -17,20 +18,19 @@ export function ResetPasswordScreen() {
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   async function submit(e: FormEvent) {
     e.preventDefault();
     if (busy) return;
-    setError(null);
     const bad = checkNewPassword(password, confirm);
-    if (bad) return setError(formErrorText(bad, a, t.account));
+    if (bad) return void toast.error(formErrorText(bad, a, t.account));
     setBusy(true);
     const result = await setNewPassword(password);
     setBusy(false);
-    if (result === "noSession") return setError(a.resetNoSession);
-    if (result) return setError(t.account.errSave);
+    if (result === "noSession") return void toast.error(a.resetNoSession);
+    if (result) return void toast.error(t.account.errSave);
+    toast.success(a.resetDone);
     setDone(true);
     setPassword("");
     setConfirm("");
@@ -65,7 +65,6 @@ export function ResetPasswordScreen() {
                   required
                 />
                 <PasswordField label={a.confirmPassword} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
-                {error && <FormError>{error}</FormError>}
                 <button type="submit" className={primaryButton} disabled={busy}>
                   {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}
                   {a.resetSubmit}

@@ -13,7 +13,9 @@ export default async function AskPage() {
   return (
     <div className="scroll-area h-full overflow-y-auto">
       <PageHeader kicker="प्रश्न" title={t.ask.title} subtitle={t.ask.subtitle} />
-      <AskGita />
+      <div className="mx-auto w-full max-w-2xl md:px-3">
+        <AskGita />
+      </div>
     </div>
   );
 }

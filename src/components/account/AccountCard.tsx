@@ -7,7 +7,8 @@ import { CloudCheck, LogIn, LogOut, Pencil, ShieldCheck } from "lucide-react";
 import { signOut, useAccount } from "@/lib/account";
 import { useI18n } from "@/i18n/client";
 import { Avatar } from "./Avatar";
-import { ProfileSheet } from "./ProfileSheet";
+import { ProfileDrawer } from "./ProfileDrawer";
+import { flash } from "@/lib/flash";
 
 /** Top of "Meri Yatra": sign-in invitation, or who is signed in with edit / logout. */
 export function AccountCard() {
@@ -62,7 +63,8 @@ export function AccountCard() {
           disabled={leaving}
           onClick={() => {
             setLeaving(true);
-            void signOut(href("/me"));
+            flash("success", t.auth.logoutDone);
+            void signOut(href("/login"));
           }}
           className="flex items-center justify-center gap-1.5 rounded-full border border-line py-2 text-sm font-semibold hover:border-accent/50 disabled:opacity-50"
         >
@@ -77,7 +79,7 @@ export function AccountCard() {
           <ShieldCheck size={14} aria-hidden /> Admin panel
         </Link>
       )}
-      {editing && <ProfileSheet onClose={() => setEditing(false)} />}
+      <ProfileDrawer open={editing} onOpenChange={setEditing} />
     </section>
   );
 }

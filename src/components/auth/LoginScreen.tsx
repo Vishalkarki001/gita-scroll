@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { flash } from "@/lib/flash";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, Loader2, Mail } from "lucide-react";
 import { supabase } from "@/lib/supabase/client";
@@ -11,7 +12,7 @@ import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { Diya, Frame } from "@/components/ui/Brand";
 import { formErrorText, friendlyAuthError } from "./errors";
-import { FormError, PasswordField, primaryButton, secondaryButton, TextField } from "./Fields";
+import { PasswordField, primaryButton, secondaryButton, TextField } from "./Fields";
 
 type Mode = "login" | "signup" | "forgot" | "check-email" | "reset-sent";
 
@@ -35,21 +36,25 @@ export function LoginScreen() {
   const { t, href } = useI18n();
   const a = t.auth;
   const params = useSearchParams();
-  const after = safeNext(params.get("next"), href("/me"));
+  const after = safeNext(params.get("next"), href("/"));
 
   const [mode, setMode] = useState<Mode>(params.get("mode") === "signup" ? "signup" : "login");
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<null | "email" | "google" | "resend">(null);
-  const [error, setError] = useState<string | null>(params.get("error") ? a.errLink : null);
-  const [notice, setNotice] = useState<string | null>(null);
+  // Errors and successes show as toasts (shadcn Sonner).
+  const setError = (message: string | null) => {
+    if (message) toast.error(message);
+  };
+  const linkError = params.get("error") ? a.errLink : null;
+  useEffect(() => {
+    if (linkError) toast.error(linkError, { id: "link-error" });
+  }, [linkError]);
 
   const callback = (to: string) => `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(to)}`;
   const switchMode = (m: Mode) => {
     setMode(m);
-    setError(null);
-    setNotice(null);
   };
 
   /** Runs an auth call; a thrown error (offline, Supabase down) becomes a friendly message, never a crash. */
@@ -83,6 +88,7 @@ export function LoginScreen() {
       setBusy(null);
       // Same answer whether or not the email has an account: nobody can use this to find out who uses the app.
       if (err) return setError(friendlyAuthError(err, a));
+      toast.success(a.resetSent);
       return setMode("reset-sent");
     }
 
@@ -98,6 +104,7 @@ export function LoginScreen() {
         setBusy(null);
         return setError(friendlyAuthError(err, a));
       }
+      flash("success", a.loginSuccess);
       window.location.assign(after);
       return;
     }
@@ -111,6 +118,7 @@ export function LoginScreen() {
     setBusy(null);
     if (err) return setError(friendlyAuthError(err, a));
     if (data.session) {
+      flash("success", a.loginSuccess);
       window.location.assign(after);
       return;
     }
@@ -122,6 +130,7 @@ export function LoginScreen() {
       return;
     }
     setPassword("");
+    toast.success(a.checkEmailTitle);
     setMode("check-email");
   }
 
@@ -144,13 +153,11 @@ export function LoginScreen() {
 
   async function resend() {
     if (busy) return;
-    setError(null);
-    setNotice(null);
     await guarded("resend", async () => {
       const { error: err } = await supabase().auth.resend({ type: "signup", email: cleanEmail(email), options: { emailRedirectTo: callback(after) } });
       setBusy(null);
       if (err) setError(friendlyAuthError(err, a));
-      else setNotice(a.resent);
+      else toast.success(a.resent);
     });
   }
 
@@ -180,8 +187,6 @@ export function LoginScreen() {
                 <ArrowLeft size={15} aria-hidden /> {a.back}
               </button>
             </div>
-            {notice && <p className="mt-3 text-sm text-accent">{notice}</p>}
-            {error && <div className="mt-3">{<FormError>{error}</FormError>}</div>}
             <p className="mt-4 text-xs text-faint">{a.spamHint}</p>
           </div>
         ) : (
@@ -266,8 +271,6 @@ export function LoginScreen() {
                 />
               )}
 
-              {error && <FormError>{error}</FormError>}
-
               <button type="submit" className={primaryButton} disabled={busy !== null}>
                 {busy === "email" && <Loader2 size={16} className="animate-spin" aria-hidden />}
                 {mode === "forgot" ? a.submitForgot : mode === "signup" ? a.submitSignup : a.submitLogin}
@@ -284,9 +287,6 @@ export function LoginScreen() {
       </section>
 
       <p className="mt-5 text-center text-xs leading-relaxed text-muted">{a.privacy}</p>
-      <Link href={href("/")} className="mx-auto mt-3 block w-fit text-sm font-semibold text-accent hover:underline">
-        {a.skip}
-      </Link>
     </div>
   );
 }
