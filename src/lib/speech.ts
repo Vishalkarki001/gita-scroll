@@ -1,8 +1,11 @@
 "use client";
 
+import { PACE, pickVoice, sanskritPhrases, type LangPreference } from "./speech-voice";
+
 /**
- * Free, offline-capable audio using the browser's built-in Text-to-Speech.
- * Sanskrit is read with a Hindi voice; the Hinglish meaning with an Indian-English voice.
+ * Free, offline-capable audio using the device's built-in Text-to-Speech, with a calm female voice
+ * where the device has one (see speech-voice.ts). Sanskrit is read with a Hindi voice, phrase by
+ * phrase; then the meaning in the app's language.
  * Later this can be swapped for pre-generated audio files (better pronunciation).
  */
 
@@ -10,25 +13,22 @@ export function isSpeechSupported(): boolean {
   return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
-function pickVoice(langs: string[]): SpeechSynthesisVoice | undefined {
-  const voices = window.speechSynthesis.getVoices();
-  for (const lang of langs) {
-    const exact = voices.find((v) => v.lang.replace("_", "-").toLowerCase() === lang.toLowerCase());
-    if (exact) return exact;
-  }
-  for (const lang of langs) {
-    const prefix = lang.split("-")[0].toLowerCase();
-    const loose = voices.find((v) => v.lang.toLowerCase().startsWith(prefix));
-    if (loose) return loose;
-  }
-  return undefined;
+// Chrome loads its voice list lazily; asking early means the first tap on "Suno" already gets the
+// preferred female voice instead of the browser default.
+if (isSpeechSupported()) {
+  window.speechSynthesis.getVoices();
+  window.speechSynthesis.addEventListener?.("voiceschanged", () => window.speechSynthesis.getVoices());
 }
 
-function utter(text: string, langs: string[], rate: number): SpeechSynthesisUtterance {
+const SANSKRIT_LANGS: LangPreference = ["hi-IN", ["sa-IN", "mr-IN"]];
+const ENGLISH: readonly string[] = ["en-IN", "en-GB", "en-US"];
+
+function utter(text: string, langs: LangPreference, rate: number): SpeechSynthesisUtterance {
   const u = new SpeechSynthesisUtterance(text);
-  const voice = pickVoice(langs);
+  const voice = pickVoice(window.speechSynthesis.getVoices(), langs);
   if (voice) u.voice = voice;
-  u.lang = voice?.lang ?? langs[0];
+  const first = langs[0];
+  u.lang = voice?.lang ?? (typeof first === "string" ? first : first[0]);
   u.rate = rate;
   return u;
 }
@@ -46,19 +46,24 @@ export function speakShlok({ sanskrit, meaning, meaningLang = "en-IN" }: SpeakPa
   const synth = window.speechSynthesis;
   synth.cancel();
 
-  const parts = [utter(sanskrit.join(" "), ["hi-IN", "sa-IN", "mr-IN"], 0.8)];
+  // One utterance per phrase gives a natural pause at each daṇḍa. Everything is queued right away
+  // (no timers), so iOS Safari still treats it as part of the tap.
+  const phrases = sanskritPhrases(sanskrit);
+  const parts = (phrases.length ? phrases : [sanskrit.join(" ")]).map((p) => utter(p, SANSKRIT_LANGS, PACE.sanskrit));
   if (meaning) {
-    // Hindi meanings need a Hindi voice; English and Hinglish (Roman script) read best with an Indian-English voice.
-    const voices = meaningLang.startsWith("hi") ? ["hi-IN"] : ["en-IN", "hi-IN", "en-GB", "en-US"];
-    parts.push(utter(meaning, voices, 0.95));
+    // Hindi (and Hinglish) meanings with a Hindi voice; English with any English voice, Indian accent first.
+    const langs: LangPreference = meaningLang.startsWith("hi") ? ["hi-IN", ENGLISH] : [ENGLISH, "hi-IN"];
+    parts.push(utter(meaning, langs, PACE.meaning));
   }
 
   return new Promise((resolve) => {
     const last = parts[parts.length - 1];
     last.onend = () => resolve();
     last.onerror = () => resolve();
-    parts[0].onerror = () => resolve();
-    for (const p of parts) synth.speak(p);
+    for (const p of parts) {
+      if (p !== last) p.onerror = () => resolve(); // stopped or failed midway
+      synth.speak(p);
+    }
   });
 }
 
