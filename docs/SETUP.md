@@ -39,7 +39,7 @@ SQL migrations** (no ORM).
    - *Confirm signup* — subject `Confirm your email for Gita Scroll`, body `supabase/email-templates/confirm-signup.html`
    - *Reset password* — subject `Reset your Gita Scroll password`, body `supabase/email-templates/reset-password.html`
    (links use `token_hash`, so they work on any phone).
-3. **Authentication → Sign In / Providers → Email:** Minimum password length **12**, Password requirements
+3. **Authentication → Sign In / Providers → Email:** Minimum password length **8**, Password requirements
    **Letters and digits** (the app also asks for a special character).
 4. **Before launch — Authentication → Emails → SMTP:** add your own SMTP (e.g. Resend). Supabase's built-in email is
    only for testing (very low hourly limit, generic sender).

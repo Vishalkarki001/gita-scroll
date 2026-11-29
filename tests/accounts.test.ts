@@ -74,8 +74,9 @@ test("form validation (zod)", () => {
   assert.equal(checkLogin("not-an-email", "x"), "email");
   assert.equal(checkLogin(" Me@Example.com ", ""), "passwordShort");
   assert.equal(checkLogin("me@example.com", "old-short"), null); // old passwords still log in
-  // New passwords: 12+ characters, a letter, a number and a special character.
-  assert.equal(checkSignup("Vishal", "me@example.com", "Short1!"), "passwordWeak");
+  // New passwords: 8+ characters, a letter, a number and a special character.
+  assert.equal(checkSignup("Vishal", "me@example.com", "Shrt1!"), "passwordWeak"); // 6 characters
+  assert.equal(checkSignup("Vishal", "me@example.com", "Gita#108"), null); // 8 is enough
   assert.equal(checkSignup("Vishal", "me@example.com", "longpassword12"), "passwordWeak"); // no symbol
   assert.equal(checkSignup("Vishal", "me@example.com", "longpassword!!"), "passwordWeak"); // no number
   assert.equal(checkSignup("Vishal", "me@example.com", "123456789012!"), "passwordWeak"); // no letter

@@ -5,7 +5,7 @@
  */
 import { z } from "zod";
 
-export const MIN_PASSWORD = 12;
+export const MIN_PASSWORD = 8;
 /** Supabase hashes passwords with bcrypt, which only reads the first 72 bytes. */
 export const MAX_PASSWORD = 72;
 export const MAX_NAME = 80;
@@ -15,7 +15,7 @@ export const MAX_PHOTO_BYTES = 15 * 1024 * 1024;
 export type FormError = "email" | "passwordShort" | "passwordWeak" | "passwordLong" | "passwordMismatch" | "name" | "photoType" | "photoSize";
 
 /**
- * Rules for a NEW password (sign-up, reset, change): 12+ characters, a letter, a number and a
+ * Rules for a NEW password (sign-up, reset, change): 8+ characters, a letter, a number and a
  * special character. Supabase enforces length + letters/digits on the server too (dashboard setting).
  * Logging in with an older password is never blocked by these.
  */

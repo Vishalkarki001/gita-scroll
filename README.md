@@ -21,7 +21,7 @@ Built with **Next.js 16 + React 19 + Tailwind CSS 4 + shadcn/ui (Radix)**, insta
 | **Listen** | Sanskrit first, then the meaning, in a calm voice |
 | **Share image** | 1080×1920 story card → share or download |
 | **Streak + daily goal** | 5 shloks a day keeps the diya lit |
-| **Account** | Sign up / log in (email + password or Google), forgot password, edit name and photo, change password, delete account. Strong passwords (12+ characters with a letter, a number and a special character). Every result shows as a toast |
+| **Account** | Sign up / log in (email + password or Google), forgot password, edit name and photo, change password, delete account. Strong passwords (8+ characters with a letter, a number and a special character). Every result shows as a toast |
 | **Admin panel** | Its own sidebar: dashboard, users (search, filters, details, make admin, block, rename, delete) and activity |
 | **PWA** | Install to the home screen; read offline |
 
