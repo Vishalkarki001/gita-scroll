@@ -50,7 +50,8 @@ try {
     p_days: [{ day: today, ids: ["2.47"] }],
     p_best: 7,
   });
-  ok("merge_progress works and drops invalid ids", !m.error && m.data.bookmarks.length === 2 && m.data.reads.length === 1 && m.data.best_streak === 7, m.error?.message);
+  ok("merge_progress works and drops invalid ids", !m.error && m.data.bookmarks.length === 2 && m.data.reads.length === 1, m.error?.message);
+  ok("…a claimed best streak can't exceed the real reading days (7 claimed, 1 day)", m.data?.best_streak === 1, String(m.data?.best_streak));
   const rr = await A.client.rpc("record_read", { p_shlok: "2.20", p_day: today });
   ok("record_read works", !rr.error, rr.error?.message);
   const rr2 = await A.client.rpc("record_read", { p_shlok: "19.1", p_day: today });
@@ -191,6 +192,37 @@ try {
   ok("…B's count is separate", usageB.data?.used === 0);
   const delOwn = await A.client.from("ask_chats").delete().eq("id", chatA).select();
   ok("A can delete their own chat", (delOwn.data ?? []).length === 1);
+  const afterDel = await A.client.rpc("ask_usage");
+  ok("…and deleting chats doesn't give questions back (still 20/20)", afterDel.data?.used === 20, JSON.stringify(afterDel.data));
+  const after21 = await A.client.rpc("ask_begin", { p_chat: null, p_question: "Ek aur sawaal" });
+  ok("…so the 21st question is still refused", after21.data?.limited === true, JSON.stringify(after21.data));
+
+  // ---- hardening (security review) ----
+  const fut = await A.client.from("reading_days").insert({ user_id: A.id, day: "2999-01-01", shlok_ids: ["2.47"] });
+  const { data: futRow } = await admin.from("reading_days").select("day").eq("user_id", A.id).eq("day", "2999-01-01");
+  ok("reading days in the future are never stored", (futRow ?? []).length === 0, fut.error?.message ?? "");
+  const bs = await A.client.from("user_settings").update({ best_streak: 99999 }).eq("user_id", A.id).select("best_streak");
+  ok("a user can't set their own best streak", (bs.data?.[0]?.best_streak ?? 0) < 100, JSON.stringify(bs.data));
+  await A.client.from("profiles").update({ last_seen_at: "2999-01-01T00:00:00Z" }).eq("id", A.id);
+  const { data: seen } = await admin.from("profiles").select("last_seen_at").eq("id", A.id).single();
+  ok("last_seen_at is always the server's clock", new Date(seen?.last_seen_at ?? 0).getFullYear() < 2100, seen?.last_seen_at);
+  const ledgerDirect = await A.client.from("ask_daily_usage").insert({ user_id: A.id, day: "2020-01-01", used: 0 });
+  ok("nobody can touch the Ask usage ledger directly", Boolean(ledgerDirect.error), ledgerDirect.error?.code);
+  const evil = await A.client.from("profiles").update({ avatar_url: `https://evil.tld/x?.supabase.co/storage/v1/object/public/avatars/${A.id}/a.webp` }).eq("id", A.id);
+  ok("avatar URLs must point at this project's storage", Boolean(evil.error), evil.error?.code);
+  let uploaded = 0;
+  for (let i = 0; i < 6; i++) {
+    const up = await A.client.storage.from("avatars").upload(`${A.id}/spam-${i}.webp`, new Blob(["x"], { type: "image/webp" }));
+    if (!up.error) uploaded++;
+  }
+  ok("at most 5 photo files per member", uploaded <= 5, `${uploaded} uploaded`);
+  // Blocked members can't ask, even while their login token is still valid.
+  const blockMe = await B.client.rpc("ask_usage");
+  ok("B can ask before being blocked", !blockMe.error, blockMe.error?.message);
+  await admin.auth.admin.updateUserById(B.id, { ban_duration: "24h" });
+  const blockedAsk = await B.client.rpc("ask_begin", { p_chat: null, p_question: "Kya main abhi bhi pooch sakta hoon?" });
+  ok("a blocked member can't ask (token still valid)", Boolean(blockedAsk.error), blockedAsk.error?.message);
+  await admin.auth.admin.updateUserById(B.id, { ban_duration: "none" });
 
   // ---- reset + delete ----
   const rs = await B.client.rpc("reset_my_progress");

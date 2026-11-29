@@ -10,6 +10,8 @@ export function generateStaticParams() {
 }
 
 function resolve(param: string, lang: Lang) {
+  // Only plain chapter numbers ("2"), never "2.0" / "02" / "2e0": one URL per chapter.
+  if (!/^[1-9]\d?$/.test(param)) return null;
   const n = Number(param);
   const chapter = getChapter(n, lang);
   const shloks = getChapterShloks(n, lang);

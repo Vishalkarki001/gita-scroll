@@ -31,6 +31,18 @@ export const en = {
     me: "Journey",
     collapse: "Collapse / expand sidebar",
   },
+  confirm: {
+    kicker: "Account",
+    titleEmail: "Confirm your email",
+    textEmail: "Press continue to confirm your email address and open Gita Scroll.",
+    titleRecovery: "Reset your password",
+    textRecovery: "Press continue to choose a new password for your account.",
+    titleLogin: "Log in",
+    textLogin: "Press continue to log in to Gita Scroll.",
+    button: "Continue",
+    safety: "Only continue if you asked for this email yourself.",
+    invalid: "This link is incomplete. Open the latest email from Gita Scroll again.",
+  },
   kicker: {
     ask: "Ask",
     chapters: "Contents",

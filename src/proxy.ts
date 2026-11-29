@@ -41,7 +41,8 @@ export async function proxy(request: NextRequest) {
 
   // Safety net: if Supabase falls back to the Site URL (e.g. the redirect URL isn't allow-listed),
   // a login / confirm / reset `code` can land on any page. Hand it to the callback so it isn't lost.
-  if (searchParams.has("code") || searchParams.has("token_hash")) {
+  // (Not on /confirm itself: that page carries token_hash on purpose, until "Continue" is pressed.)
+  if ((searchParams.has("code") || searchParams.has("token_hash")) && !/^\/(?:hi\/|en\/)?confirm$/.test(pathname)) {
     const url = request.nextUrl.clone();
     url.pathname = "/api/auth/callback";
     if (!url.searchParams.has("next")) url.searchParams.set("next", sameSitePath(pathname));
@@ -75,7 +76,11 @@ export async function proxy(request: NextRequest) {
   const { lang, path } = splitLangPath(pathname);
   const isPublic = !isContent && isPublicPath(path);
   const withSession = hasSessionCookie(request);
-  if (!isSupabaseConfigured) return pass(); // local preview without a database: nothing to check against
+  if (!isSupabaseConfigured) {
+    // Without the Supabase settings nothing can be checked: fine for a local preview, never in production.
+    if (process.env.NODE_ENV === "production") return new Response("Service unavailable", { status: 503 });
+    return pass();
+  }
   if (isPublic && !withSession) return pass();
 
   const toLogin = () => {
@@ -153,6 +158,9 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   // Pages + adhyay content files. Skips API routes (they check the session themselves), Next internals,
-  // the service worker and any file with an extension (icons, fonts, manifest).
-  matcher: ["/((?!api|_next|sw\\.js|icons|manifest\\.webmanifest|.*\\..*).*)"],
+  // the service worker and real static files by their extension. Anything else with a dot — e.g.
+  // "/en/chapters/2.0" or an ".rsc" request — still goes through the login check.
+  matcher: [
+    "/((?!api/|_next/|sw\\.js$|icons/|manifest\\.webmanifest$|favicon\\.ico$|apple-icon\\.png$|.*\\.(?:png|jpe?g|gif|svg|ico|webp|avif|woff2?|ttf|otf|txt|xml)$).*)",
+  ],
 };

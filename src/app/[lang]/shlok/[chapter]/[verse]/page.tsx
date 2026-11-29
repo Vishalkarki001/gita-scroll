@@ -20,6 +20,8 @@ export function generateStaticParams() {
 
 async function load(params: PageProps<"/[lang]/shlok/[chapter]/[verse]">["params"], lang: Lang) {
   const { chapter, verse } = await params;
+  // Only plain numbers ("2/47"), never "2.0/47" or "2/047": one URL per shlok.
+  if (!/^[1-9]\d?$/.test(chapter) || !/^[1-9]\d{0,2}$/.test(verse)) return undefined;
   return getShlok(Number(chapter), Number(verse), lang);
 }
 
