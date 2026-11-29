@@ -97,7 +97,8 @@ function onSignedOut() {
 function goToLogin() {
   if (leaving || !isSupabaseConfigured || !navigator.onLine) return; // offline: the server can't be asked anyway
   const { lang, path } = splitLangPath(window.location.pathname);
-  if (isPublicPath(path) || path === "/reset-password") return;
+  // "/" is the public landing page for signed-out visitors (the proxy decides), so never leave it.
+  if (path === "/" || isPublicPath(path) || path === "/reset-password") return;
   const next = path === "/" ? "" : `?next=${encodeURIComponent(window.location.pathname + window.location.search)}`;
   window.location.replace(localize(lang, "/login") + next);
 }

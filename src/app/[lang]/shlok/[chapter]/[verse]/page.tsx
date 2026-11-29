@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
+import { alternates } from "@/lib/seo";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getAllShloks, getChapter, getMoods, getNeighbours, getShlok, speakerName } from "@/lib/gita";
 import { chapterPath, moodPath, shlokPath } from "@/lib/paths";
-import { fmt, localize, type Lang } from "@/i18n/config";
+import { fmt, type Lang } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { num } from "@/lib/devanagari";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -29,14 +30,11 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/shlok/[cha
   const { lang, t } = await getI18n();
   const shlok = await load(params, lang);
   if (!shlok) return {};
-  const path = `/shlok/${shlok.chapter}/${shlok.verse}`;
   return {
     title: fmt(t.meta.shlok, { id: shlok.id, lesson: shlok.lesson }),
     description: shlok.meaning,
-    alternates: {
-      canonical: shlokPath(shlok, lang),
-      languages: { "hi-Latn": path, en: localize("en", path), hi: localize("hi", path) },
-    },
+    // Members-only copy of the public verse page: search engines index the public one.
+    alternates: alternates(lang, `/bhagavad-gita/chapter-${shlok.chapter}/verse-${shlok.verse}`),
     openGraph: { title: `Bhagavad Gita ${shlok.id}`, description: shlok.lesson, type: "article" },
   };
 }

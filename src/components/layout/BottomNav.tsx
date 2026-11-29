@@ -5,12 +5,14 @@ import { usePathname } from "next/navigation";
 import { splitLangPath } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { isPublicPath } from "@/lib/auth-routes";
+import { useRoutePath } from "@/lib/route-path";
 import { TABS } from "./nav-tabs";
 
 export function BottomNav() {
   const { t, href: localHref } = useI18n();
   const { path: pathname } = splitLangPath(usePathname());
-  if (isPublicPath(pathname) || pathname.startsWith("/admin")) return null; // login / offline; admin has its own navigation
+  const route = useRoutePath();
+  if (isPublicPath(route) || route.startsWith("/admin")) return null; // login / offline; admin has its own navigation
   return (
     <nav aria-label={t.nav.label} className="pb-safe relative z-30 shrink-0 border-t border-line bg-bg md:hidden">
       <ul className="grid h-(--nav-h) grid-cols-5">

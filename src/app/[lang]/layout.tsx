@@ -30,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
     formatDetection: { telephone: false },
     alternates: {
       canonical: localize(lang, "/"),
-      languages: { "hi-Latn": "/", en: "/en", hi: "/hi" },
+      languages: { en: "/", hi: "/hi", "x-default": "/" },
     },
   };
 }

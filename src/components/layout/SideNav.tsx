@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { splitLangPath } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { isPublicPath } from "@/lib/auth-routes";
+import { useRoutePath } from "@/lib/route-path";
 import { Diya, Wordmark } from "@/components/ui/Brand";
 import {
   Sidebar,
@@ -31,7 +32,8 @@ import { TABS } from "./nav-tabs";
 export function SideNav() {
   const { t, href } = useI18n();
   const { path } = splitLangPath(usePathname());
-  if (isPublicPath(path) || path.startsWith("/admin")) return null; // login / offline: nothing behind it is open; admin has its own side bar
+  const route = useRoutePath();
+  if (isPublicPath(route) || route.startsWith("/admin")) return null; // login / offline: nothing behind it is open; admin has its own side bar
 
   return (
     <Sidebar aria-label={t.nav.label}>

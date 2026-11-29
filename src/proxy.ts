@@ -1,7 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { DEFAULT_LANG, LANG_COOKIE, localize, sameSitePath, splitLangPath } from "@/i18n/config";
-import { isPublicPath } from "@/lib/auth-routes";
+import { isKnownLibraryPath, isPublicPath } from "@/lib/auth-routes";
 import { isSupabaseConfigured, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
 /**
@@ -17,7 +17,8 @@ import { isSupabaseConfigured, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/li
  *    - Every page and every adhyay content file needs a login. The session JWT is verified
  *      (signature + expiry) and refreshed here on every request; responses are marked private.
  *    - Signed out: pages redirect to /login (remembering where you were going), content files
- *      answer 401. Only /login, /offline and link-preview images are open (see auth-routes.ts).
+ *      answer 401. Open to everyone (see auth-routes.ts): /login, /confirm, /offline, link-preview
+ *      images, and the public Gita library (/bhagavad-gita/…) — plus "/" shows the landing page.
  *    - /login sends signed-in people on to the feed.
  *    - /admin is for admins only: the role is read from the database with the user's own session,
  *      and everyone else is sent back to their profile. (The admin functions check again.)
@@ -81,6 +82,11 @@ export async function proxy(request: NextRequest) {
     if (process.env.NODE_ENV === "production") return new Response("Service unavailable", { status: 503 });
     return pass();
   }
+  // A made-up address inside the public library (e.g. /bhagavad-gita/chapter-19) is a real 404 for
+  // search engines, not an empty page with status 200.
+  if (path.startsWith("/bhagavad-gita") && !isKnownLibraryPath(path)) {
+    return NextResponse.rewrite(new URL(`/${lang}/not-a-page`, request.url), { status: 404 });
+  }
   if (isPublic && !withSession) return pass();
 
   const toLogin = () => {
@@ -91,7 +97,12 @@ export async function proxy(request: NextRequest) {
     if (path !== "/" && path !== "/login") login.searchParams.set("next", back);
     return login.pathname + login.search;
   };
+  // Signed-out visitors (and search engines) get the public landing page at "/" — same URL,
+  // so the home page can rank; members get their feed there.
+  const landing = () => NextResponse.rewrite(new URL(`/${lang}/welcome${search}`, request.url), { request });
+
   // No session cookie at all: no need to ask anyone.
+  if (!withSession && path === "/") return landing();
   if (!withSession && !isPublic) {
     if (isContent) return Response.json({ error: "login required" }, { status: 401, headers: { "Cache-Control": "no-store" } });
     const res = NextResponse.redirect(new URL(toLogin(), request.url), 307);
@@ -131,6 +142,11 @@ export async function proxy(request: NextRequest) {
     return res;
   };
 
+  if (!signedIn && path === "/") {
+    const res = landing();
+    response.cookies.getAll().forEach((c) => res.cookies.set(c)); // keep any cookie changes (e.g. a cleared session)
+    return res;
+  }
   if (!signedIn && !isPublic) {
     if (isContent) return Response.json({ error: "login required" }, { status: 401, headers: { "Cache-Control": "no-store" } });
     return redirectTo(toLogin());

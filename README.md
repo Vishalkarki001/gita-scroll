@@ -5,7 +5,8 @@ Read the Bhagavad Gita **like reels**. Every shlok comes with a simple meaning, 
 - **The whole Gita:** 18 chapters, 701 shloks (this edition numbers Arjun's question as 13.1; editions that skip it count 700).
 - **Languages:** English (default) and हिन्दी. The switcher changes the whole app — menus, moods, chapters, every meaning and lesson, and the AI's answers. The Sanskrit text is the same in both.
 - **Every device:** a full-screen reel feed with a bottom menu on phones; a sidebar, a centred reel column and wider grids on tablets and desktops. Light and dark themes.
-- **Members only:** the app opens after logging in (email + password or Google). Streak, saved shloks, reading progress and Ask conversations live in the account — on every phone.
+- **Public Gita library (no login, indexed by search engines):** a landing page at `/`, every chapter (`/bhagavad-gita/chapter-2`), every verse (`/bhagavad-gita/chapter-2/verse-47`) and topic pages (`/bhagavad-gita/for/stress`), in English and Hindi — 1,462 pages, with sitemap, structured data and `llms.txt`. Keyword map: [docs/SEO-KEYWORDS.md](docs/SEO-KEYWORDS.md).
+- **The app is for members:** feed, moods, Ask, saved shloks, streak and admin open after logging in (email + password or Google). Progress and Ask conversations live in the account — on every phone.
 
 Built with **Next.js 16 + React 19 + Tailwind CSS 4 + shadcn/ui (Radix)**, installable as a **PWA**.
 

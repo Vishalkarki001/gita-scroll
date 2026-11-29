@@ -156,3 +156,14 @@ for (const lang of ["en", "hi"] as const) {
     }
   });
 }
+
+test("the proxy's verse counts (public library 404s) match the content", async () => {
+  const { LIBRARY_VERSE_COUNTS, isKnownLibraryPath } = await import("../src/lib/auth-routes.ts");
+  assert.deepEqual([...LIBRARY_VERSE_COUNTS], CHAPTER_LIST.map((c) => c.verseCount));
+  assert.ok(isKnownLibraryPath("/bhagavad-gita/chapter-2/verse-72"));
+  assert.ok(!isKnownLibraryPath("/bhagavad-gita/chapter-2/verse-73"));
+  assert.ok(!isKnownLibraryPath("/bhagavad-gita/chapter-19"));
+  assert.ok(!isKnownLibraryPath("/bhagavad-gita/chapter-2.0"));
+  assert.ok(isKnownLibraryPath("/bhagavad-gita/for/anger"));
+  assert.ok(!isKnownLibraryPath("/bhagavad-gita/for/gussa"));
+});

@@ -7,7 +7,7 @@ import type { Shlok } from "@/types/gita";
 import { actions, useAppState } from "@/lib/store";
 import { isSpeechSupported, speakShlok, stopSpeaking } from "@/lib/speech";
 import { shareShlokImage } from "@/lib/share-card";
-import { shlokPath } from "@/lib/paths";
+import { gitaVersePath, shlokPath } from "@/lib/paths";
 import { fmt, LANG_META } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 
@@ -89,7 +89,7 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
         header: fmt(t.actions.cardHeader, { c: shlok.chapter, v: shlok.verse, speaker: speakerName }),
         footer: t.actions.cardFooter,
       };
-      const result = await shareShlokImage(shlok, labels, `${window.location.origin}${shlokPath(shlok, lang)}`);
+      const result = await shareShlokImage(shlok, labels, `${window.location.origin}${gitaVersePath(shlok, lang)}`);
       if (result === "downloaded") setToast(t.actions.imageSaved);
       if (result === "shared") setToast(t.actions.shared);
     } catch {
