@@ -7,7 +7,7 @@ import type { DailyPick } from "@/lib/gita";
 import { actions, DAILY_GOAL, useAppState, useHydrated, useToday } from "@/lib/store";
 import { activeStreak, dayNumber, lastSevenDays } from "@/lib/streak";
 import { shlokPath } from "@/lib/paths";
-import { toDeva } from "@/lib/devanagari";
+import { num } from "@/lib/devanagari";
 import { setThemePref, useThemePref, type ThemePref } from "@/lib/theme";
 import { Diya, Frame } from "@/components/ui/Brand";
 import { InstallCard } from "@/components/pwa/InstallCard";
@@ -69,14 +69,14 @@ function ThemePicker({ t }: { t: Dict }) {
   );
 }
 
-/** Hinglish · English · हिन्दी — same as the switcher in the header. */
+/** English · हिन्दी — same as the switcher in the header. */
 function LanguagePicker() {
   const { lang, t } = useI18n();
   const pathname = usePathname();
   return (
     <div className="py-3.5">
       <p className="font-medium">{t.common.language}</p>
-      <div role="radiogroup" aria-label={t.common.language} className="mt-2.5 grid grid-cols-3 gap-1 rounded-full border border-line bg-surface-2 p-1">
+      <div role="radiogroup" aria-label={t.common.language} className="mt-2.5 grid grid-cols-2 gap-1 rounded-full border border-line bg-surface-2 p-1">
         {LANGS.map((l) => (
           <button
             key={l}
@@ -114,7 +114,7 @@ export function MyJourney({ daily: pool, total }: { daily: DailyPick[]; total: n
       {/* Aaj ka shlok */}
       <Link href={daily ? shlokPath(daily, lang) : href("/")} className="group relative block rounded-sm bg-surface px-6 py-7 shadow-[0_1px_0_var(--line)]">
         <Frame inset={6} />
-        <p className="eyebrow relative text-accent">{t.me.daily} {daily && <span className="font-sanskrit tracking-normal normal-case">· {toDeva(daily.id)}</span>}</p>
+        <p className="eyebrow relative text-accent">{t.me.daily} {daily && <span className="font-sanskrit tracking-normal normal-case">· {num(lang, daily.id)}</span>}</p>
         <p lang="sa" className="font-sanskrit relative mt-3 min-h-8 text-[1.05rem] leading-relaxed text-ink/80">
           {daily?.line}
         </p>

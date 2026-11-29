@@ -6,7 +6,7 @@ import type { Shlok } from "@/types/gita";
 import { speakerName as nameOf } from "@/lib/speakers";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
-import { toDeva } from "@/lib/devanagari";
+import { num } from "@/lib/devanagari";
 import type { Settings } from "@/lib/store";
 import { ShlokText } from "@/components/shlok/ShlokText";
 import { ShlokActions } from "@/components/shlok/ShlokActions";
@@ -34,15 +34,15 @@ function ShlokCardImpl({ shlok, active, settings }: Props) {
         aria-hidden
         className="pointer-events-none absolute -bottom-10 -left-3 font-sanskrit text-[9rem] leading-none text-ink/[0.05] select-none"
       >
-        {toDeva(`${shlok.chapter}.${shlok.verse}`)}
+        {num(lang, `${shlok.chapter}.${shlok.verse}`)}
       </span>
 
       <div className="h-16 shrink-0" />
 
       <div className="relative flex min-h-0 flex-1 flex-col justify-center">
         <div className="mb-6 text-center">
-          <p lang="sa" className="font-sanskrit text-[0.95rem] text-accent">
-            अध्याय {toDeva(shlok.chapter)} · श्लोक {toDeva(shlok.verse)}
+          <p lang={lang === "hi" ? "hi" : undefined} className={lang === "hi" ? "font-sanskrit text-[0.95rem] text-accent" : "text-sm font-semibold tracking-wide text-accent"}>
+            {fmt(t.common.verseRef, { c: num(lang, shlok.chapter), v: num(lang, shlok.verse) })}
           </p>
           <p className="mt-0.5 text-xs tracking-wide text-muted">
             {fmt(t.common.uvacha, { name: speakerName })}

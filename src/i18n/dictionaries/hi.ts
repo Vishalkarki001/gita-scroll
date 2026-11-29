@@ -1,6 +1,6 @@
-import type { Dict } from "./hl";
+import type { Dict } from "./en";
 
-/** UI text — Hindi (Devanagari). Same keys as hl.ts. */
+/** UI text — Hindi (Devanagari). Same keys as en.ts. */
 export const hi: Dict = {
   meta: {
     siteTitle: "गीता स्क्रॉल — भगवद्गीता, रील्स की तरह",
@@ -30,7 +30,18 @@ export const hi: Dict = {
     me: "यात्रा",
     collapse: "साइडबार छोटा / बड़ा करें",
   },
+  kicker: {
+    ask: "प्रश्न",
+    chapters: "अनुक्रमणिका",
+    login: "प्रवेश",
+    me: "मेरी यात्रा",
+    mood: "मनोदशा",
+    search: "अन्वेषण",
+    saved: "संग्रह",
+    reset: "प्रवेश",
+  },
   common: {
+    verseRef: "अध्याय {c} · श्लोक {v}",
     back: "वापस",
     close: "बंद करें",
     search: "श्लोक खोजें",
@@ -236,7 +247,6 @@ export const hi: Dict = {
     showPassword: "पासवर्ड दिखाएँ",
     hidePassword: "पासवर्ड छिपाएँ",
     forgotLink: "पासवर्ड भूल गए?",
-    passwordHint: "कम से कम 8 अक्षर।",
     submitLogin: "लॉग इन करें",
     submitSignup: "खाता बनाएँ",
     submitForgot: "रीसेट लिंक भेजें",
@@ -256,14 +266,20 @@ export const hi: Dict = {
     resetDone: "पासवर्ड बदल गया। आप लॉग इन हैं।",
     resetNoSession: "यह लिंक पुराना हो गया या पहले ही इस्तेमाल हो चुका है। पासवर्ड फिर से रीसेट करें।",
     errEmail: "सही ईमेल डालें।",
-    errPasswordShort: "पासवर्ड कम से कम 8 अक्षरों का हो।",
+    errPasswordShort: "पासवर्ड कम से कम 12 अक्षरों का हो।",
     errPasswordLong: "पासवर्ड बहुत लंबा है।",
     errMismatch: "दोनों पासवर्ड एक जैसे नहीं हैं।",
     errName: "नाम 80 अक्षरों तक हो।",
     errInvalid: "ईमेल या पासवर्ड गलत है।",
     errNotConfirmed: "पहले अपना ईमेल पुष्टि करें — इनबॉक्स देखें।",
     errExists: "इस ईमेल का खाता पहले से है। लॉग इन करें, या “पासवर्ड भूल गए?” दबाएँ।",
-    errWeak: "थोड़ा मज़बूत पासवर्ड चुनें (8+ अक्षर, अक्षर और अंक दोनों)।",
+    errWeak: "थोड़ा मज़बूत पासवर्ड चुनें: 12+ अक्षर, एक अक्षर, एक अंक और एक विशेष चिह्न।",
+    errPasswordNeeds: "पासवर्ड में अभी चाहिए:",
+    ruleTitle: "पासवर्ड में हो:",
+    ruleLength: "कम से कम 12 अक्षर",
+    ruleLetter: "एक अक्षर (a-z)",
+    ruleNumber: "एक अंक (0-9)",
+    ruleSymbol: "एक विशेष चिह्न (! @ # $ …)",
     errRate: "बहुत ज़्यादा कोशिशें हो गईं। कुछ मिनट बाद फिर कोशिश करें।",
     errGoogleOff: "Google लॉग इन अभी चालू नहीं है। अभी ईमेल से लॉग इन करें।",
     errNetwork: "इंटरनेट नहीं है। नेटवर्क जाँचकर फिर कोशिश करें।",

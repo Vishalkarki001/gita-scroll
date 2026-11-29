@@ -41,7 +41,7 @@ try {
   const pa = await A.client.from("profiles").select("full_name, email").eq("id", A.id).single();
   ok("sign-up created the profile row", pa.data?.full_name === "Test a");
   const sa = await A.client.from("user_settings").select("language, best_streak").eq("user_id", A.id).single();
-  ok("sign-up created the settings row", sa.data?.language === "hl" && sa.data?.best_streak === 0);
+  ok("sign-up created the settings row", sa.data?.language === "en" && sa.data?.best_streak === 0);
 
   // ---- normal use ----
   const m = await A.client.rpc("merge_progress", {
@@ -139,8 +139,14 @@ try {
   ok("an admin can see the activity feed", !act.error && act.data.some((x) => x.kind === "login"), act.error?.message);
   const self = await B.client.rpc("admin_set_blocked", { p_user: B.id, p_blocked: true });
   ok("an admin can't block themselves", Boolean(self.error));
+  // "Last admin" protection only applies when B is the only admin (the real owner may be an admin too).
+  const { count: otherAdmins } = await admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin").neq("id", B.id);
   const last = await B.client.rpc("admin_set_role", { p_user: B.id, p_role: "user" });
-  ok("the last admin can't be removed", Boolean(last.error));
+  if (otherAdmins === 0) ok("the last admin can't be removed", Boolean(last.error));
+  else {
+    ok("an admin may step down while another admin remains (last-admin rule not testable here)", !last.error, last.error?.message);
+    await admin.from("profiles").update({ role: "admin" }).eq("id", B.id);
+  }
   const wrongEmail = await B.client.rpc("admin_delete_user", { p_user: A.id, p_confirm_email: "wrong@example.com" });
   ok("deleting a user needs their exact email", Boolean(wrongEmail.error));
   const rename = await B.client.rpc("admin_set_name", { p_user: A.id, p_name: "Renamed by admin" });

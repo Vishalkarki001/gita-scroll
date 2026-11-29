@@ -13,7 +13,7 @@ export default async function ResetPasswordPage() {
   const { lang, t } = await getI18n();
   return (
     <div className="scroll-area h-full overflow-y-auto">
-      <PageHeader kicker="प्रवेश" title={t.auth.resetTitle} backHref={localize(lang, "/me")} />
+      <PageHeader kicker={t.kicker.reset} title={t.auth.resetTitle} backHref={localize(lang, "/me")} />
       <div className="mx-auto w-full max-w-md">
         <ResetPasswordScreen />
       </div>

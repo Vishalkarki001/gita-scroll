@@ -126,17 +126,14 @@ const TRANSLATIONS: Record<"en" | "hi", Record<number, Translation>[]> = {
 
 const LOCALIZED = new Map<Lang, { all: Shlok[]; byId: Map<string, Shlok> }>();
 
-/** The shloks with meaning + lesson in `lang` (Hinglish is the base; a missing translation falls back to it). */
+/** The shloks with meaning + lesson in `lang` (the Hinglish explanations are the internal base: moods, highlights). */
 function localized(lang: Lang) {
   let entry = LOCALIZED.get(lang);
   if (!entry) {
-    const all =
-      lang === "hl"
-        ? ALL
-        : ALL.map((s) => {
-            const t = TRANSLATIONS[lang][s.chapter - 1]?.[s.verse];
-            return t ? { ...s, meaning: t.meaning, lesson: t.lesson } : s;
-          });
+    const all = ALL.map((s) => {
+      const t = TRANSLATIONS[lang][s.chapter - 1]?.[s.verse];
+      return t ? { ...s, meaning: t.meaning, lesson: t.lesson } : s;
+    });
     entry = { all, byId: new Map(all.map((s) => [s.id, s])) };
     LOCALIZED.set(lang, entry);
   }
@@ -145,7 +142,6 @@ function localized(lang: Lang) {
 
 /** Same verses, same order, in another language. */
 function inLang(list: Shlok[], lang: Lang): Shlok[] {
-  if (lang === "hl") return list;
   const { byId } = localized(lang);
   return list.map((s) => byId.get(s.id) ?? s);
 }
@@ -186,7 +182,7 @@ export function getChapters(lang: Lang = DEFAULT_LANG): LocalizedChapter[] {
   return CHAPTERS.map((c) => ({
     ...c,
     title: lang === "hi" ? c.name : c.nameRoman,
-    about: lang === "hl" ? c.about : CHAPTER_ABOUT[lang][c.number],
+    about: CHAPTER_ABOUT[lang][c.number] ?? c.about,
   }));
 }
 
@@ -195,7 +191,7 @@ export function getChapter(n: number, lang: Lang = DEFAULT_LANG): LocalizedChapt
 }
 
 export function getMoods(lang: Lang = DEFAULT_LANG): Mood[] {
-  return lang === "hl" ? MOODS : MOODS.map((m) => ({ ...m, ...MOOD_TEXT[lang][m.id] }));
+  return MOODS.map((m) => ({ ...m, ...MOOD_TEXT[lang][m.id] }));
 }
 
 export function getMood(id: string, lang: Lang = DEFAULT_LANG): Mood | undefined {

@@ -1,16 +1,16 @@
-/** Small display helpers for the admin panel (Hinglish, India time). */
+/** Small display helpers for the admin panel (English, India time). */
 
 export function ago(iso: string | null | undefined): string {
   if (!iso) return "—";
   const ms = Date.now() - new Date(iso).getTime();
   const min = Math.round(ms / 60_000);
-  if (min < 1) return "abhi";
-  if (min < 60) return `${min} min pehle`;
+  if (min < 1) return "just now";
+  if (min < 60) return `${min} min ago`;
   const h = Math.round(min / 60);
-  if (h < 24) return `${h} ghante pehle`;
+  if (h < 24) return `${h} h ago`;
   const d = Math.round(h / 24);
-  if (d === 1) return "kal";
-  if (d < 30) return `${d} din pehle`;
+  if (d === 1) return "yesterday";
+  if (d < 30) return `${d} days ago`;
   return dateLabel(iso);
 }
 

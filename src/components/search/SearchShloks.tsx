@@ -6,7 +6,7 @@ import { ArrowRight, Loader2, Search, X } from "lucide-react";
 import { getLoadedShloks, loadChapter, useContentVersion } from "@/lib/content-client";
 import { parseVerseRef, searchShloks } from "@/lib/search";
 import { shlokPath } from "@/lib/paths";
-import { toDeva } from "@/lib/devanagari";
+import { num } from "@/lib/devanagari";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 
@@ -123,7 +123,7 @@ export function SearchShloks({ verseCounts }: { verseCounts: Record<number, numb
                 <Link href={shlokPath(s, lang)} className="group block py-4">
                   <span className="flex items-baseline gap-2">
                     <span lang="sa" className="font-sanskrit text-accent">
-                      {toDeva(s.id)}
+                      {num(lang, s.id)}
                     </span>
                     {s.highlight && <span className="text-xs text-gold">{t.common.famous}</span>}
                   </span>

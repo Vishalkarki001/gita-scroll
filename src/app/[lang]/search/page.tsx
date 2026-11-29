@@ -16,7 +16,7 @@ export default async function SearchPage() {
   const { lang, t } = await getI18n();
   return (
     <div className="scroll-area h-full overflow-y-auto">
-      <PageHeader kicker="अन्वेषण" title={t.meta.search} backHref={localize(lang, "/chapters")} />
+      <PageHeader kicker={t.kicker.search} title={t.meta.search} backHref={localize(lang, "/chapters")} />
       <div className="mx-auto w-full max-w-2xl md:px-3">
         <SearchShloks verseCounts={VERSE_COUNTS} />
       </div>

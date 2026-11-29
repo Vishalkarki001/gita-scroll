@@ -8,14 +8,14 @@ import { dateTime } from "./format";
 const KINDS = {
   signup: { label: "Signup", icon: UserPlus },
   login: { label: "Login", icon: LogIn },
-  reading: { label: "Padhai", icon: BookOpen },
+  reading: { label: "Reading", icon: BookOpen },
   admin: { label: "Admin", icon: ShieldCheck },
 } as const;
 
 function describe(a: AdminActivity): string {
   if (a.kind === "signup") return `ne account banaya (${a.detail ?? "email"})`;
   if (a.kind === "login") return `ne login kiya${a.detail ? ` · ${a.detail}` : ""}`;
-  if (a.kind === "reading") return `ne ${a.detail ?? 0} shlok padhe`;
+  if (a.kind === "reading") return `read ${a.detail ?? 0} shloks`;
   return a.detail ?? "";
 }
 
@@ -34,12 +34,12 @@ export function Activity({ items }: { items: AdminActivity[] }) {
             onClick={() => setFilter(k)}
             className={`rounded-full border px-3 py-1 text-xs font-semibold ${filter === k ? "border-accent bg-accent text-on-accent" : "border-line bg-surface text-muted"}`}
           >
-            {k === "all" ? "Sab" : KINDS[k].label}
+            {k === "all" ? "All" : KINDS[k].label}
           </button>
         ))}
       </div>
       <ol className="mt-3 max-w-3xl divide-y divide-line rounded-xl border border-line bg-surface">
-        {shown.length === 0 && <li className="p-4 text-sm text-muted">Abhi kuch nahi.</li>}
+        {shown.length === 0 && <li className="p-4 text-sm text-muted">Nothing yet.</li>}
         {shown.map((a, i) => {
           const Icon = KINDS[a.kind]?.icon ?? ShieldCheck;
           return (

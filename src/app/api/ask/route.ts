@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { getMood, getMoodShloks, getShlokById } from "@/lib/gita";
-import { isLang, type Lang } from "@/i18n/config";
+import { DEFAULT_LANG, isLang, type Lang } from "@/i18n/config";
 import { getDict } from "@/i18n/dictionaries";
 import { askClaude, isClaudeConfigured } from "@/lib/ask/claude";
 import { detectCrisis, rankMoods } from "@/lib/ask/local-matcher";
@@ -146,7 +146,7 @@ async function member(): Promise<Db | null> {
 }
 
 function langOf(raw: unknown): Lang {
-  return typeof raw === "string" && isLang(raw) ? raw : "hl";
+  return typeof raw === "string" && isLang(raw) ? raw : DEFAULT_LANG;
 }
 
 function loginNeeded(lang: Lang) {
@@ -262,7 +262,7 @@ export async function DELETE(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const fallback = getDict("hl").ask;
+  const fallback = getDict(DEFAULT_LANG).ask;
   if (!fromOurSite(request)) return json({ error: fallback.badRequest }, 403);
   if (Number(request.headers.get("content-length") ?? 0) > MAX_BODY_BYTES) return json({ error: fallback.badRequest }, 413);
 

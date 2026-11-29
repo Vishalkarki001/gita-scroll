@@ -17,7 +17,7 @@ export default async function MoodPage() {
   const { lang, t } = await getI18n();
   return (
     <div className="scroll-area h-full overflow-y-auto">
-      <PageHeader kicker="मनोदशा" title={t.mood.title} subtitle={t.mood.subtitle} width="wide" />
+      <PageHeader kicker={t.kicker.mood} title={t.mood.title} subtitle={t.mood.subtitle} width="wide" />
 
       <ol className="mx-auto w-full max-w-5xl px-5 pt-2 pb-10 md:grid md:grid-cols-2 md:gap-x-10 md:px-8 lg:grid-cols-3">
         {getMoods(lang).map((m, i) => {

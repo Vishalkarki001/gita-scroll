@@ -14,9 +14,9 @@ export function switchLanguage(to: Lang, pathname: string) {
   window.location.assign(localize(to, path));
 }
 
-const SHORT: Record<Lang, string> = { hl: "Hing", en: "EN", hi: "हि" };
+const SHORT: Record<Lang, string> = { en: "EN", hi: "हि" };
 
-/** Compact language button for the page headers: Hinglish · English · हिन्दी. */
+/** Compact language button for the page headers: English · हिन्दी. */
 export function LanguageSwitcher() {
   const { lang, t } = useI18n();
   const pathname = usePathname();

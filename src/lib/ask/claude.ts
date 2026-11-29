@@ -72,7 +72,6 @@ export function isClaudeConfigured(): boolean {
 /** Returns null when Claude declined or returned something unusable (caller falls back). */
 /** The reply language, sent after the user's message so the cached system prompt stays the same for every language. */
 const REPLY_LANGUAGE: Record<Lang, string> = {
-  hl: "Reply language: Hinglish — Hindi written in Roman script, the way young Indians text. If the user wrote in English, simple English with a little Hindi is fine.",
   en: "Reply language: English — simple, warm, everyday Indian English. Sanskrit terms are fine with a short gloss.",
   hi: "Reply language: Hindi in Devanagari script — simple, everyday Hindi (not heavily Sanskritised). Do not write Hindi in Roman script.",
 };
@@ -88,7 +87,7 @@ function historyMessages(history: AskHistoryTurn[]): Anthropic.Beta.BetaMessageP
   ]);
 }
 
-export async function askClaude(question: string, history: AskHistoryTurn[] = [], lang: Lang = "hl"): Promise<ClaudeAnswer | null> {
+export async function askClaude(question: string, history: AskHistoryTurn[] = [], lang: Lang = "en"): Promise<ClaudeAnswer | null> {
   const response = await getClient().beta.messages.create({
     model: MODEL,
     // Thinking + a ~150-word JSON reply fit easily; a low cap bounds the cost of any single call.

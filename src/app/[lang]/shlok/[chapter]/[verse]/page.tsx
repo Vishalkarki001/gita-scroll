@@ -6,7 +6,7 @@ import { getAllShloks, getChapter, getMoods, getNeighbours, getShlok, speakerNam
 import { chapterPath, moodPath, shlokPath } from "@/lib/paths";
 import { fmt, localize, type Lang } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
-import { toDeva } from "@/lib/devanagari";
+import { num } from "@/lib/devanagari";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { ShlokText } from "@/components/shlok/ShlokText";
 import { ShlokActions } from "@/components/shlok/ShlokActions";
@@ -51,7 +51,7 @@ export default async function ShlokPage({ params }: PageProps<"/[lang]/shlok/[ch
   return (
     <div className="scroll-area h-full overflow-y-auto">
       <PageHeader
-        kicker={`अध्याय ${toDeva(shlok.chapter)} · श्लोक ${toDeva(shlok.verse)}`}
+        kicker={fmt(t.common.verseRef, { c: num(lang, shlok.chapter), v: num(lang, shlok.verse) })}
         title={chapter?.title ?? fmt(t.chapters.srChapter, { n: shlok.chapter })}
         backHref={chapterPath(shlok.chapter, lang)}
       />

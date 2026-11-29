@@ -12,7 +12,7 @@ import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { Diya, Frame } from "@/components/ui/Brand";
 import { formErrorText, friendlyAuthError } from "./errors";
-import { PasswordField, primaryButton, secondaryButton, TextField } from "./Fields";
+import { PasswordField, PasswordRules, primaryButton, secondaryButton, TextField } from "./Fields";
 
 type Mode = "login" | "signup" | "forgot" | "check-email" | "reset-sent";
 
@@ -95,7 +95,7 @@ export function LoginScreen() {
     const bad = mode === "signup" ? checkSignup(name, mail, password) : checkLogin(mail, password);
     if (bad) {
       setBusy(null);
-      return setError(formErrorText(bad, a, t.account));
+      return setError(formErrorText(bad, a, t.account, password));
     }
 
     if (mode === "login") {
@@ -260,7 +260,7 @@ export function LoginScreen() {
                   onChange={(e) => setPassword(e.target.value)}
                   minLength={mode === "signup" ? MIN_PASSWORD : undefined}
                   required
-                  hint={mode === "signup" ? a.passwordHint : undefined}
+                  hint={mode === "signup" ? <PasswordRules password={password} /> : undefined}
                   aside={
                     mode === "login" && (
                       <button type="button" className="text-xs font-semibold text-accent hover:underline" onClick={() => switchMode("forgot")}>

@@ -31,7 +31,7 @@ import { TABS } from "./nav-tabs";
 export function SideNav() {
   const { t, href } = useI18n();
   const { path } = splitLangPath(usePathname());
-  if (isPublicPath(path)) return null; // login / offline: nothing behind the menu is open
+  if (isPublicPath(path) || path.startsWith("/admin")) return null; // login / offline: nothing behind it is open; admin has its own side bar
 
   return (
     <Sidebar aria-label={t.nav.label}>

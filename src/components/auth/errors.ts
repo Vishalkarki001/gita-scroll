@@ -1,5 +1,5 @@
 import type { AuthError } from "@supabase/supabase-js";
-import type { FormError } from "@/lib/auth-validation";
+import { missingPasswordRules, type FormError } from "@/lib/auth-validation";
 import type { Dict } from "@/i18n/dictionaries";
 
 /** Supabase auth errors → one short sentence in the reader's language. */
@@ -19,13 +19,22 @@ export function friendlyAuthError(err: AuthError | Error | null | undefined, t: 
   return t.errGeneric;
 }
 
-/** Form validation keys (src/lib/auth-validation.ts) → sentences. */
-export function formErrorText(error: FormError, t: Dict["auth"], a: Dict["account"]): string {
+/** "Password still needs: at least 12 characters, a number." */
+export function weakPasswordText(password: string, t: Dict["auth"]): string {
+  const labels = { length: t.ruleLength, letter: t.ruleLetter, number: t.ruleNumber, symbol: t.ruleSymbol };
+  const missing = missingPasswordRules(password).map((r) => labels[r]);
+  return missing.length ? `${t.errPasswordNeeds} ${missing.join(", ")}.` : t.errWeak;
+}
+
+/** Form validation keys (src/lib/auth-validation.ts) → sentences. Pass the password for "passwordWeak". */
+export function formErrorText(error: FormError, t: Dict["auth"], a: Dict["account"], password = ""): string {
   switch (error) {
     case "email":
       return t.errEmail;
     case "passwordShort":
       return t.errPasswordShort;
+    case "passwordWeak":
+      return weakPasswordText(password, t);
     case "passwordLong":
       return t.errPasswordLong;
     case "passwordMismatch":

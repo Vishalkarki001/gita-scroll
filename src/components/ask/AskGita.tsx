@@ -12,7 +12,7 @@ import { fmt, type Lang } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
 import { speakerName } from "@/lib/speakers";
 import { shlokPath } from "@/lib/paths";
-import { toDeva } from "@/lib/devanagari";
+import { num } from "@/lib/devanagari";
 import { ShlokText } from "@/components/shlok/ShlokText";
 import { Diya, Frame, Ornament } from "@/components/ui/Brand";
 
@@ -404,7 +404,7 @@ function Answer({ question, answer }: { question: string; answer: AskAnswer }) {
                 <Frame inset={5} />
                 <p className="relative mb-3 text-center text-xs text-muted">
                   <span lang="sa" className="font-sanskrit text-accent">
-                    {toDeva(shlok.id)}
+                    {num(lang, shlok.id)}
                   </span>{" "}
                   · {speakerName(shlok.speaker, lang)}
                 </p>

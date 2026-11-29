@@ -10,7 +10,7 @@ import { TABS } from "./nav-tabs";
 export function BottomNav() {
   const { t, href: localHref } = useI18n();
   const { path: pathname } = splitLangPath(usePathname());
-  if (isPublicPath(pathname)) return null; // login / offline: nothing behind the menu is open
+  if (isPublicPath(pathname) || pathname.startsWith("/admin")) return null; // login / offline; admin has its own navigation
   return (
     <nav aria-label={t.nav.label} className="pb-safe relative z-30 shrink-0 border-t border-line bg-bg md:hidden">
       <ul className="grid h-(--nav-h) grid-cols-5">

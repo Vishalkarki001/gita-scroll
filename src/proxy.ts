@@ -1,6 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { LANG_COOKIE, localize, sameSitePath, splitLangPath } from "@/i18n/config";
+import { DEFAULT_LANG, LANG_COOKIE, localize, sameSitePath, splitLangPath } from "@/i18n/config";
 import { isPublicPath } from "@/lib/auth-routes";
 import { isSupabaseConfigured, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
@@ -8,10 +8,10 @@ import { isSupabaseConfigured, safeNext, SUPABASE_KEY, SUPABASE_URL } from "@/li
  * Runs before every page request (Next.js 16 "Proxy", formerly Middleware).
  *
  * 1. Language routing
- *    - /en/… and /hi/… are served as they are.
- *    - Plain URLs are Hinglish: rewritten to the hidden /hl/… segment (the URL stays clean).
+ *    - /hi/… (Hindi) is served as it is.
+ *    - Plain URLs are English (the default): rewritten to the hidden /en/… segment (the URL stays clean).
  *      If someone picked English or Hindi earlier (cookie), a plain URL redirects to their language.
- *    - /hl/… typed by hand redirects to the clean URL.
+ *    - /en/… typed by hand, and old Hinglish /hl/… links, redirect to the clean URL.
  *
  * 2. Authentication (the server's front door) — the app is members-only
  *    - Every page and every adhyay content file needs a login. The session JWT is verified
@@ -52,20 +52,23 @@ export async function proxy(request: NextRequest) {
   const isContent = first === "content";
 
   // ---- 1. language ----
-  if (!isContent && first === "hl") {
-    const clean = sameSitePath(pathname.slice(3));
+  const prefixed = first === "hi";
+  if (!isContent && (first === DEFAULT_LANG || first === "hl")) {
+    // /en/… typed by hand, or an old Hinglish link (that language was retired) → the clean English URL
+    const clean = sameSitePath(pathname.slice(first.length + 1));
     return NextResponse.redirect(new URL(`${clean}${search}`, request.url), 308);
   }
-  if (!isContent && first !== "en" && first !== "hi") {
+  if (!isContent && !prefixed) {
+    // Someone who picked Hindi earlier (cookie) gets Hindi for plain URLs.
     const preferred = request.cookies.get(LANG_COOKIE)?.value;
-    if (preferred === "en" || preferred === "hi") {
+    if (preferred === "hi") {
       const path = sameSitePath(pathname);
       const target = path === "/" ? `/${preferred}` : `/${preferred}${path}`;
       return NextResponse.redirect(new URL(`${target}${search}`, request.url), 307);
     }
   }
-  // Hinglish pages are served from the hidden /hl segment.
-  const rewriteTo = isContent || first === "en" || first === "hi" ? null : new URL(`/hl${pathname === "/" ? "" : pathname}${search}`, request.url);
+  // English pages are served from the hidden /en segment.
+  const rewriteTo = isContent || prefixed ? null : new URL(`/${DEFAULT_LANG}${pathname === "/" ? "" : pathname}${search}`, request.url);
   const pass = () => (rewriteTo ? NextResponse.rewrite(rewriteTo, { request }) : NextResponse.next({ request }));
 
   // ---- 2. authentication ----

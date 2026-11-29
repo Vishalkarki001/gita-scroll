@@ -13,7 +13,7 @@ export default async function MePage() {
   const { lang, t } = await getI18n();
   return (
     <div className="scroll-area h-full overflow-y-auto">
-      <PageHeader kicker="मेरी यात्रा" title={t.me.title} subtitle={t.me.subtitle} />
+      <PageHeader kicker={t.kicker.me} title={t.me.title} subtitle={t.me.subtitle} />
       <div className="mx-auto w-full max-w-2xl md:px-3">
         <MyJourney daily={getDailyPool(lang)} total={getAllShloks().length} />
       </div>

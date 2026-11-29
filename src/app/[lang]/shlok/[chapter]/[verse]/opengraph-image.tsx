@@ -25,9 +25,8 @@ const MUTED = "#6b5d4f";
 export default async function Image({ params }: { params: Promise<{ lang: string; chapter: string; verse: string }> }) {
   const { lang: rawLang, chapter, verse } = await params;
   // The image renderer (Satori) can't shape Devanagari conjuncts (तुम्हारे → तुम्‌हारे), so Hindi pages get
-  // the Roman-script (Hinglish) card. The link preview's title and description stay in Hindi.
-  const requested = isLang(rawLang) ? rawLang : "hl";
-  const lang = requested === "hi" ? "hl" : requested;
+  // the English card. The link preview's title and description stay in Hindi.
+  const lang = isLang(rawLang) && rawLang !== "hi" ? rawLang : "en";
   const t = getDict(lang);
   const shlok = getShlok(Number(chapter), Number(verse), lang);
 

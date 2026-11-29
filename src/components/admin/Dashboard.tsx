@@ -33,44 +33,44 @@ export function Dashboard({ stats }: { stats: AdminStats }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 xl:grid-cols-6">
         <Tile
-          label="Kul users"
+          label="Total users"
           value={stats.users}
-          hint={`${stats.new_7d} naye (7 din)`}
+          hint={`${stats.new_7d} new (7 days)`}
         />
         <Tile
-          label="Aaj active"
+          label="Active today"
           value={stats.active_today}
-          hint={`${stats.active_7d} active (7 din)`}
+          hint={`${stats.active_7d} active (7 days)`}
         />
-        <Tile label="Logins (7 din)" value={stats.logins_7d} />
-        <Tile label="Padhne wale (7 din)" value={stats.readers_7d} />
+        <Tile label="Logins (7 days)" value={stats.logins_7d} />
+        <Tile label="Readers (7 days)" value={stats.readers_7d} />
         <Tile
-          label="Shlok padhe (kul)"
+          label="Shloks read (total)"
           value={stats.shloks_read}
-          hint="har user ke alag shlok"
+          hint="distinct shloks per user"
         />
-        <Tile label="Saved shlok (kul)" value={stats.saved} />
+        <Tile label="Saved shloks (total)" value={stats.saved} />
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <BarChart
-          title="Roz padhne wale"
-          unit="log"
+          title="Daily readers"
+          unit="readers"
           data={stats.daily.map((d) => ({ day: d.day, value: d.readers }))}
         />
         <BarChart
-          title="Roz ke logins"
+          title="Daily logins"
           unit="logins"
           data={stats.daily.map((d) => ({ day: d.day, value: d.logins }))}
         />
         <BarChart
-          title="Naye signups"
+          title="New signups"
           unit="signups"
           data={stats.daily.map((d) => ({ day: d.day, value: d.signups }))}
         />
 
         <section className="rounded-xl border border-line bg-surface p-4">
-          <h3 className="font-semibold">Bhasha</h3>
+          <h3 className="font-semibold">Language</h3>
           <ul className="mt-3 space-y-2">
             {languages.map(([lang, n]) => (
               <li key={lang} className="text-sm">

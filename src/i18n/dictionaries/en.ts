@@ -1,7 +1,8 @@
-import type { Dict } from "./hl";
-
-/** UI text — English. Same keys as hl.ts. */
-export const en: Dict = {
+/**
+ * UI text — English (the default and source language; hi.ts must have exactly the same keys).
+ * Placeholders like {n} are filled with fmt() from "@/i18n/config".
+ */
+export const en = {
   meta: {
     siteTitle: "Gita Scroll — the Bhagavad Gita, one reel at a time",
     siteDescription:
@@ -30,7 +31,18 @@ export const en: Dict = {
     me: "Journey",
     collapse: "Collapse / expand sidebar",
   },
+  kicker: {
+    ask: "Ask",
+    chapters: "Contents",
+    login: "Welcome",
+    me: "My journey",
+    mood: "Mood",
+    search: "Search",
+    saved: "Saved",
+    reset: "Account",
+  },
   common: {
+    verseRef: "Chapter {c} · Verse {v}",
     back: "Back",
     close: "Close",
     search: "Find a shlok",
@@ -236,7 +248,6 @@ export const en: Dict = {
     showPassword: "Show password",
     hidePassword: "Hide password",
     forgotLink: "Forgot password?",
-    passwordHint: "At least 8 characters.",
     submitLogin: "Log in",
     submitSignup: "Create account",
     submitForgot: "Send reset link",
@@ -256,14 +267,20 @@ export const en: Dict = {
     resetDone: "Password changed. You're signed in.",
     resetNoSession: "This link has expired or was already used. Please reset your password again.",
     errEmail: "Enter a valid email.",
-    errPasswordShort: "Password must be at least 8 characters.",
+    errPasswordShort: "Password must be at least 12 characters.",
     errPasswordLong: "That password is too long.",
     errMismatch: "The two passwords don't match.",
     errName: "Name can be at most 80 characters.",
     errInvalid: "Email or password is wrong.",
     errNotConfirmed: "Please confirm your email first — check your inbox.",
     errExists: "An account with this email already exists. Log in, or tap “Forgot password?”.",
-    errWeak: "Choose a stronger password (8+ characters, letters and numbers).",
+    errWeak: "Choose a stronger password: 12+ characters with a letter, a number and a special character.",
+    errPasswordNeeds: "Your password still needs:",
+    ruleTitle: "Your password needs:",
+    ruleLength: "at least 12 characters",
+    ruleLetter: "a letter (a-z)",
+    ruleNumber: "a number (0-9)",
+    ruleSymbol: "a special character (! @ # $ …)",
     errRate: "Too many attempts. Please wait a few minutes and try again.",
     errGoogleOff: "Google login isn't switched on yet. Please use email for now.",
     errNetwork: "No internet connection. Check your network and try again.",
@@ -315,3 +332,6 @@ export const en: Dict = {
     refresh: "Refresh",
   },
 };
+
+type Widen<T> = T extends string ? string : T extends readonly string[] ? string[] : { [K in keyof T]: Widen<T[K]> };
+export type Dict = Widen<typeof en>;

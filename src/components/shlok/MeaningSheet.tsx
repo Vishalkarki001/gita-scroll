@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ArrowRight, X } from "lucide-react";
 import type { Shlok } from "@/types/gita";
 import { shlokPath } from "@/lib/paths";
-import { toDeva } from "@/lib/devanagari";
+import { num } from "@/lib/devanagari";
 import { ContinuationNote } from "./ContinuationNote";
 import { fmt } from "@/i18n/config";
 import { useI18n } from "@/i18n/client";
@@ -35,8 +35,8 @@ export function MeaningSheet({ shlok, speakerName, onClose }: Props) {
         <div className="mx-auto mb-4 h-1 w-10 rounded-full bg-line" />
         <div className="relative flex items-start justify-between gap-4">
           <div>
-            <p lang="sa" className="font-sanskrit text-sm text-accent">
-              अध्याय {toDeva(shlok.chapter)} · श्लोक {toDeva(shlok.verse)}
+            <p lang={lang === "hi" ? "hi" : undefined} className={lang === "hi" ? "font-sanskrit text-sm text-accent" : "text-sm font-semibold text-accent"}>
+              {fmt(t.common.verseRef, { c: num(lang, shlok.chapter), v: num(lang, shlok.verse) })}
             </p>
             <h2 id={`meaning-${shlok.id}`} className="mt-1 font-display text-2xl leading-tight">
               {fmt(t.common.says, { name: speakerName })}

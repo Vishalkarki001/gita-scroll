@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { applyRemote, streakDays, streakFromDays, toMergePayload, RemoteProgressSchema } from "../src/lib/progress-merge.ts";
-import { checkLogin, checkNewPassword, checkPhoto, checkSignup, cleanName } from "../src/lib/auth-validation.ts";
+import { checkLogin, checkNewPassword, checkPhoto, checkSignup, cleanName, missingPasswordRules } from "../src/lib/auth-validation.ts";
 import { safeNext } from "../src/lib/supabase/env.ts";
 
 test("streakFromDays finds the run ending on the last day and the longest run", () => {
@@ -73,13 +73,20 @@ test("the server's answer is validated", () => {
 test("form validation (zod)", () => {
   assert.equal(checkLogin("not-an-email", "x"), "email");
   assert.equal(checkLogin(" Me@Example.com ", ""), "passwordShort");
-  assert.equal(checkLogin("me@example.com", "x"), null);
-  assert.equal(checkSignup("Vishal", "me@example.com", "1234567"), "passwordShort");
-  assert.equal(checkSignup("x".repeat(81), "me@example.com", "12345678"), "name");
-  assert.equal(checkSignup("", "me@example.com", "12345678"), null);
+  assert.equal(checkLogin("me@example.com", "old-short"), null); // old passwords still log in
+  // New passwords: 12+ characters, a letter, a number and a special character.
+  assert.equal(checkSignup("Vishal", "me@example.com", "Short1!"), "passwordWeak");
+  assert.equal(checkSignup("Vishal", "me@example.com", "longpassword12"), "passwordWeak"); // no symbol
+  assert.equal(checkSignup("Vishal", "me@example.com", "longpassword!!"), "passwordWeak"); // no number
+  assert.equal(checkSignup("Vishal", "me@example.com", "123456789012!"), "passwordWeak"); // no letter
+  assert.equal(checkSignup("Vishal", "me@example.com", "Gita-Scroll-2026"), null);
+  assert.equal(checkSignup("x".repeat(81), "me@example.com", "Gita-Scroll-2026"), "name");
+  assert.equal(checkSignup("", "me@example.com", "Gita-Scroll-2026"), null);
   assert.equal(checkSignup("", "me@example.com", "क".repeat(30)), "passwordLong"); // 90 bytes in UTF-8
-  assert.equal(checkNewPassword("12345678", "12345679"), "passwordMismatch");
-  assert.equal(checkNewPassword("12345678", "12345678"), null);
+  assert.equal(checkNewPassword("Gita-Scroll-2026", "Gita-Scroll-2027"), "passwordMismatch");
+  assert.equal(checkNewPassword("Gita-Scroll-2026", "Gita-Scroll-2026"), null);
+  assert.deepEqual(missingPasswordRules("abc"), ["length", "number", "symbol"]);
+  assert.deepEqual(missingPasswordRules("Gita Scroll 2026 ✓"), []);
   assert.equal(checkPhoto({ type: "application/pdf", size: 10 }), "photoType");
   assert.equal(checkPhoto({ type: "image/jpeg", size: 20 * 1024 * 1024 }), "photoSize");
   assert.equal(cleanName("   "), null);

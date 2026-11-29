@@ -9,7 +9,7 @@ import { flash } from "@/lib/flash";
 import { useI18n } from "@/i18n/client";
 import type { Dict } from "@/i18n/dictionaries";
 import { formErrorText } from "@/components/auth/errors";
-import { PasswordField, primaryButton, secondaryButton, TextField } from "@/components/auth/Fields";
+import { PasswordField, PasswordRules, primaryButton, secondaryButton, TextField } from "@/components/auth/Fields";
 import { Modal } from "@/components/ui/Modal";
 import { Avatar } from "./Avatar";
 
@@ -147,7 +147,7 @@ function PasswordForm() {
     if (busy) return;
     if (!current) return void toast.error(t.account.errWrongPassword);
     const bad = checkNewPassword(next, confirmPw);
-    if (bad) return void toast.error(formErrorText(bad, t.auth, t.account));
+    if (bad) return void toast.error(formErrorText(bad, t.auth, t.account, next));
     setBusy(true);
     const err = await changePassword(current, next);
     setBusy(false);
@@ -165,7 +165,7 @@ function PasswordForm() {
         <KeyRound size={18} className="text-accent" aria-hidden /> {t.account.passwordTitle}
       </h3>
       <PasswordField label={t.account.currentPassword} autoComplete="current-password" value={current} onChange={(e) => setCurrent(e.target.value)} />
-      <PasswordField label={t.auth.newPassword} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint={t.auth.passwordHint} />
+      <PasswordField label={t.auth.newPassword} autoComplete="new-password" value={next} onChange={(e) => setNext(e.target.value)} hint={<PasswordRules password={next} />} />
       <PasswordField label={t.auth.confirmPassword} autoComplete="new-password" value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} />
       <button type="submit" className={secondaryButton} disabled={busy}>
         {busy && <Loader2 size={16} className="animate-spin" aria-hidden />}

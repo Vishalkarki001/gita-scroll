@@ -14,7 +14,7 @@ export function Toaster(props: ToasterProps) {
     <Sonner
       // "system" is resolved by Sonner in the browser (no window access on the server)
       theme={pref}
-      position="top-center"
+      position="top-right"
       className="toaster group"
       closeButton
       icons={{

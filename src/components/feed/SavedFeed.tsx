@@ -20,7 +20,7 @@ export function SavedFeed() {
   if (bookmarks.length === 0) {
     return (
       <div className="flex h-full flex-col">
-        <PageHeader kicker="संग्रह" title={t.feed.savedTitle} backHref={href("/me")} />
+        <PageHeader kicker={t.kicker.saved} title={t.feed.savedTitle} backHref={href("/me")} />
         <div className="flex flex-1 flex-col items-center justify-center px-10 text-center">
           <span className="grid size-16 place-items-center rounded-full border border-line bg-surface">
             <Bookmark size={26} strokeWidth={1.6} className="text-accent" aria-hidden />

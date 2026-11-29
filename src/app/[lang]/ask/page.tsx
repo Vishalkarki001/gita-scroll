@@ -12,7 +12,7 @@ export default async function AskPage() {
   const { t } = await getI18n();
   return (
     <div className="scroll-area h-full overflow-y-auto">
-      <PageHeader kicker="प्रश्न" title={t.ask.title} subtitle={t.ask.subtitle} />
+      <PageHeader kicker={t.kicker.ask} title={t.ask.title} subtitle={t.ask.subtitle} />
       <div className="mx-auto w-full max-w-2xl md:px-3">
         <AskGita />
       </div>

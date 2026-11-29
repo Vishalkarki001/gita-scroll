@@ -1,5 +1,6 @@
 "use client";
 
+import { splitLangPath } from "@/i18n/config";
 import { actions, getAppState, onStoreEvent, type Settings, type StoreEvent } from "./store";
 import { applyRemote, RemoteProgressSchema, toMergePayload } from "./progress-merge";
 import { toDayKey } from "./streak";
@@ -100,6 +101,9 @@ export function fullSync(): Promise<void> {
   return running;
 }
 
+/** "<user>:<lang>" once the reading language is saved for this page load. */
+let languageSaved = "";
+
 async function doFullSync() {
   const uid = userId;
   if (!uid) return;
@@ -125,6 +129,13 @@ async function doFullSync() {
   const remote = RemoteProgressSchema.safeParse(data);
   if (error || !remote.success) return update({ dirty: true });
   actions.applySynced(applyRemote(getAppState(), remote.data, today));
+
+  // The language this member reads in (for the admin's language chart), once per page load.
+  const lang = splitLangPath(window.location.pathname).lang;
+  if (languageSaved !== `${uid}:${lang}`) {
+    const { error: e } = await db.from("user_settings").update({ language: lang }).eq("user_id", uid);
+    if (!e) languageSaved = `${uid}:${lang}`;
+  }
 
   // Settings: the account's copy wins once on a new phone; after that this phone's changes are pushed.
   const fresh = readPending(uid);

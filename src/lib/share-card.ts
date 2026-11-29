@@ -107,7 +107,7 @@ function ornament(ctx: CanvasRenderingContext2D, y: number) {
   ctx.fill();
 }
 
-/** Card text in the reader's language: header "Adhyay 2 · Shlok 47 · Shri Krishna uvācha", footer "Roz ek shlok". */
+/** Card text in the reader's language: header "Chapter 2 · Verse 47 · Shri Krishna uvācha", footer line. */
 export interface ShareCardLabels {
   header: string;
   footer: string;

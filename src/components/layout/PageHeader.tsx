@@ -27,7 +27,7 @@ interface Props {
 
 /** Header for normal (non-reel) pages — big display title, like a book's chapter opener. */
 export function PageHeader({ title, subtitle, kicker, backHref, action, width = "narrow", minimal = false }: Props) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   return (
     <header className="pt-safe sticky top-0 z-20 border-b border-line/70 bg-bg/92 backdrop-blur-md">
       <div className={`mx-auto flex w-full items-end gap-3 px-5 pt-4 pb-3.5 md:px-8 ${PAGE_WIDTH[width]}`}>
@@ -38,7 +38,7 @@ export function PageHeader({ title, subtitle, kicker, backHref, action, width = 
         )}
         <div className="min-w-0 flex-1">
           {kicker && (
-            <p lang="sa" className="font-sanskrit text-sm text-accent">
+            <p lang={lang === "hi" ? "hi" : undefined} className={lang === "hi" ? "font-sanskrit text-sm text-accent" : "eyebrow text-accent"}>
               {kicker}
             </p>
           )}

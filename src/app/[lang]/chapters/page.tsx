@@ -3,7 +3,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { getAllShloks, getAvailableChapterNumbers, getChapters } from "@/lib/gita";
 import { chapterPath } from "@/lib/paths";
-import { toDeva } from "@/lib/devanagari";
+import { num } from "@/lib/devanagari";
 import { fmt, localize } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { PageHeader } from "@/components/layout/PageHeader";
@@ -27,7 +27,7 @@ export default async function ChaptersPage() {
   return (
     <div className="scroll-area h-full overflow-y-auto">
       <PageHeader
-        kicker="अनुक्रमणिका"
+        kicker={t.kicker.chapters}
         title={t.chapters.title}
         subtitle={subtitle}
         width="wide"
@@ -47,7 +47,7 @@ export default async function ChaptersPage() {
                 aria-hidden
                 className={`w-12 shrink-0 pt-1 text-center font-sanskrit text-[2.3rem] leading-none ${open ? "text-accent" : "text-faint/70"}`}
               >
-                {toDeva(c.number)}
+                {num(lang, c.number)}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="flex items-baseline justify-between gap-2">

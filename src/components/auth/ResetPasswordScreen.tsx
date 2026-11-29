@@ -9,7 +9,7 @@ import { checkNewPassword } from "@/lib/auth-validation";
 import { useI18n } from "@/i18n/client";
 import { Frame } from "@/components/ui/Brand";
 import { formErrorText } from "./errors";
-import { PasswordField, primaryButton } from "./Fields";
+import { PasswordField, PasswordRules, primaryButton } from "./Fields";
 
 /** After the reset email: the link has signed the person in; here they choose a new password. */
 export function ResetPasswordScreen() {
@@ -24,7 +24,7 @@ export function ResetPasswordScreen() {
     e.preventDefault();
     if (busy) return;
     const bad = checkNewPassword(password, confirm);
-    if (bad) return void toast.error(formErrorText(bad, a, t.account));
+    if (bad) return void toast.error(formErrorText(bad, a, t.account, password));
     setBusy(true);
     const result = await setNewPassword(password);
     setBusy(false);
@@ -61,7 +61,7 @@ export function ResetPasswordScreen() {
                   autoComplete="new-password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  hint={a.passwordHint}
+                  hint={<PasswordRules password={password} />}
                   required
                 />
                 <PasswordField label={a.confirmPassword} autoComplete="new-password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />

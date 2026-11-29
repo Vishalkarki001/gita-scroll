@@ -13,7 +13,7 @@ export default async function LoginPage() {
   const { t } = await getI18n();
   return (
     <div className="scroll-area h-full overflow-y-auto">
-      <PageHeader kicker="प्रवेश" title={t.account.signedOutTitle} minimal />
+      <PageHeader kicker={t.kicker.login} title={t.account.signedOutTitle} minimal />
       {/* The form reads ?next / ?error in the browser; the page itself stays static. */}
       <div className="mx-auto w-full max-w-md">
         <Suspense>
