@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { BottomNav } from "@/components/layout/BottomNav";
 import { SideNav } from "@/components/layout/SideNav";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ThemeWatcher } from "@/components/layout/ThemeWatcher";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
 import { displayFont, sanskritFont, uiFont } from "@/lib/fonts";
@@ -58,13 +59,13 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <body className="paper h-dvh overflow-hidden font-sans text-[15px]">
         <I18nProvider lang={lang}>
           {/* Phones: one column + bottom bar. Tablets/desktops: side bar + wide content. */}
-          <div className="flex h-full">
+          <SidebarProvider>
             <SideNav />
-            <div className="relative flex min-w-0 flex-1 flex-col">
+            <SidebarInset>
               <main className="relative min-h-0 flex-1">{children}</main>
               <BottomNav />
-            </div>
-          </div>
+            </SidebarInset>
+          </SidebarProvider>
           <ThemeWatcher />
           <ServiceWorkerRegister />
           <AccountBoot />

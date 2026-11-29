@@ -6,8 +6,9 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { StreakChip } from "./StreakChip";
 import { LanguageSwitcher } from "./LanguageSwitcher";
-import { AccountButton } from "@/components/account/AccountButton";
+import { AccountButton } from "@/components/account/AccountMenu";
 import { PAGE_WIDTH, type PageWidth } from "./nav-tabs";
+import { ThemeIconButton } from "./ThemeMenu";
 import { useI18n } from "@/i18n/client";
 
 interface Props {
@@ -46,6 +47,7 @@ export function PageHeader({ title, subtitle, kicker, backHref, action, width = 
         </div>
         <div className="mb-1 flex items-center gap-1 self-center">
           {action}
+          {minimal && <ThemeIconButton />}
           <LanguageSwitcher />
           {!minimal && <StreakChip />}
           {!minimal && <AccountButton />}

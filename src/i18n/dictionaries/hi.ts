@@ -28,6 +28,7 @@ export const hi: Dict = {
     ask: "पूछें",
     chapters: "अध्याय",
     me: "यात्रा",
+    collapse: "साइडबार छोटा / बड़ा करें",
   },
   common: {
     back: "वापस",
@@ -272,6 +273,9 @@ export const hi: Dict = {
   account: {
     deleted: "खाता हटा दिया गया",
     openProfile: "प्रोफ़ाइल खोलें",
+    menu: "खाता मेनू",
+    adminDashboard: "एडमिन डैशबोर्ड",
+    savedShloks: "सहेजे गए श्लोक",
     signedOutTitle: "अपनी यात्रा सहेजें",
     signedOutText: "लॉग इन करें — लगातार पढ़ाई, सहेजे गए श्लोक और पढ़े हुए श्लोक हर फ़ोन पर आपके साथ रहेंगे।",
     loginCta: "लॉग इन / साइन अप",

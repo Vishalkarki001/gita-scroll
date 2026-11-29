@@ -1,17 +1,16 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { Camera, KeyRound, Loader2, LogOut, ShieldCheck, Trash2 } from "lucide-react";
+import { Camera, KeyRound, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { changePassword, deleteAccount, signOut, updateProfile, useAccount, type ProfileError } from "@/lib/account";
+import { changePassword, deleteAccount, updateProfile, useAccount, type ProfileError } from "@/lib/account";
 import { checkNewPassword, checkPhoto, MAX_NAME } from "@/lib/auth-validation";
 import { flash } from "@/lib/flash";
 import { useI18n } from "@/i18n/client";
 import type { Dict } from "@/i18n/dictionaries";
 import { formErrorText } from "@/components/auth/errors";
 import { PasswordField, primaryButton, secondaryButton, TextField } from "@/components/auth/Fields";
-import { Drawer, DrawerContent, DrawerDescription, DrawerHeader, DrawerTitle } from "@/components/ui/drawer";
+import { Modal } from "@/components/ui/Modal";
 import { Avatar } from "./Avatar";
 
 function profileErrorText(err: ProfileError, t: Dict): string {
@@ -29,62 +28,25 @@ function profileErrorText(err: ProfileError, t: Dict): string {
 }
 
 /**
- * The account drawer (shadcn Drawer): who you are, edit name + photo, change password (email
- * accounts), admin panel link for admins, logout and delete account. Results show as toasts.
+ * "Edit profile" popup (shadcn Dialog via Modal): name + photo, change password (email accounts)
+ * and delete account. Every result shows as a toast. Rendering it = open.
  */
-export function ProfileDrawer({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function ProfileModal({ onClose }: { onClose: () => void }) {
   const account = useAccount();
-  const { t, href } = useI18n();
-  const [leaving, setLeaving] = useState(false);
+  const { t } = useI18n();
   if (account.status !== "signedIn") return null;
   const me = account.account;
 
   return (
-    <Drawer open={open} onOpenChange={onOpenChange}>
-      <DrawerContent aria-describedby={undefined}>
-        <div className="scroll-area overflow-y-auto px-6 pb-8" data-vaul-no-drag>
-          <DrawerHeader className="px-0">
-            <div className="flex items-center gap-3.5">
-              <Avatar url={me.avatarUrl} label={me.name || me.email} size={52} />
-              <div className="min-w-0">
-                <DrawerTitle className="truncate leading-tight">{me.name || me.email.split("@")[0]}</DrawerTitle>
-                <DrawerDescription className="truncate">{me.email}</DrawerDescription>
-              </div>
-            </div>
-          </DrawerHeader>
+    <Modal title={t.account.profileTitle} description={me.email} onClose={onClose} closeLabel={t.common.close}>
+      <ProfileForm key={me.id} name={me.name ?? ""} avatarUrl={me.avatarUrl} label={me.name || me.email} />
 
-          <div className={`grid gap-2 ${me.isAdmin ? "grid-cols-2" : "grid-cols-1"}`}>
-            {me.isAdmin && (
-              <Link href={href("/admin")} onClick={() => onOpenChange(false)} className={`${secondaryButton} h-10`}>
-                <ShieldCheck size={15} aria-hidden /> Admin panel
-              </Link>
-            )}
-            <button
-              type="button"
-              disabled={leaving}
-              className={`${secondaryButton} h-10`}
-              onClick={async () => {
-                setLeaving(true);
-                flash("success", t.auth.logoutDone);
-                await signOut(href("/login"));
-              }}
-            >
-              {leaving ? <Loader2 size={15} className="animate-spin" aria-hidden /> : <LogOut size={15} aria-hidden />} {t.account.logout}
-            </button>
-          </div>
+      <hr className="border-line" />
+      {me.provider === "email" ? <PasswordForm /> : <p className="text-sm text-muted">{t.account.googleNoPassword}</p>}
 
-          <hr className="my-6 border-line" />
-          <h3 className="font-display text-xl">{t.account.profileTitle}</h3>
-          <ProfileForm key={me.id} name={me.name ?? ""} avatarUrl={me.avatarUrl} label={me.name || me.email} />
-
-          <hr className="my-7 border-line" />
-          {me.provider === "email" ? <PasswordForm /> : <p className="text-sm text-muted">{t.account.googleNoPassword}</p>}
-
-          <hr className="my-7 border-line" />
-          <DeleteAccount />
-        </div>
-      </DrawerContent>
-    </Drawer>
+      <hr className="border-line" />
+      <DeleteAccount />
+    </Modal>
   );
 }
 
@@ -97,7 +59,7 @@ function ProfileForm({ name: initialName, avatarUrl, label }: { name: string; av
   const [preview, setPreview] = useState<string | null>(avatarUrl);
   const [busy, setBusy] = useState(false);
 
-  // Object URL for the picked file's preview; released when replaced or when the drawer closes.
+  // Object URL for the picked file's preview; released when replaced or when the popup closes.
   const objectUrl = useRef<string | null>(null);
   const releasePreview = () => {
     if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
@@ -119,9 +81,9 @@ function ProfileForm({ name: initialName, avatarUrl, label }: { name: string; av
   }
 
   return (
-    <form onSubmit={save} noValidate className="mt-4 space-y-5">
+    <form onSubmit={save} noValidate className="space-y-5">
       <div className="flex items-center gap-4">
-        <Avatar url={preview} label={name || label} size={72} />
+        <Avatar url={preview} label={name || label} size={76} />
         <div className="flex flex-col items-start gap-1.5">
           <button
             type="button"

@@ -7,7 +7,7 @@ import { CloudCheck, LogIn, LogOut, Pencil, ShieldCheck } from "lucide-react";
 import { signOut, useAccount } from "@/lib/account";
 import { useI18n } from "@/i18n/client";
 import { Avatar } from "./Avatar";
-import { ProfileDrawer } from "./ProfileDrawer";
+import { ProfileModal } from "./ProfileModal";
 import { flash } from "@/lib/flash";
 
 /** Top of "Meri Yatra": sign-in invitation, or who is signed in with edit / logout. */
@@ -79,7 +79,7 @@ export function AccountCard() {
           <ShieldCheck size={14} aria-hidden /> Admin panel
         </Link>
       )}
-      <ProfileDrawer open={editing} onOpenChange={setEditing} />
+      {editing && <ProfileModal onClose={() => setEditing(false)} />}
     </section>
   );
 }

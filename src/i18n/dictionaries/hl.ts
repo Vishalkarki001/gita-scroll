@@ -29,6 +29,7 @@ export const hl = {
     ask: "Poochho",
     chapters: "Adhyay",
     me: "Yatra",
+    collapse: "Sidebar chhota / bada karo",
   },
   common: {
     back: "Wapas",
@@ -274,6 +275,9 @@ export const hl = {
   account: {
     deleted: "Account delete ho gaya",
     openProfile: "Profile kholo",
+    menu: "Account menu",
+    adminDashboard: "Admin dashboard",
+    savedShloks: "Saved shlok",
     signedOutTitle: "Apni yatra save karo",
     signedOutText: "Login karo — streak, saved shlok aur padhe hue shlok har phone pe aapke saath rahenge.",
     loginCta: "Login / Signup",

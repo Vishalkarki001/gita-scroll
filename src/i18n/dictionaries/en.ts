@@ -28,6 +28,7 @@ export const en: Dict = {
     ask: "Ask",
     chapters: "Chapters",
     me: "Journey",
+    collapse: "Collapse / expand sidebar",
   },
   common: {
     back: "Back",
@@ -272,6 +273,9 @@ export const en: Dict = {
   account: {
     deleted: "Account deleted",
     openProfile: "Open profile",
+    menu: "Account menu",
+    adminDashboard: "Admin dashboard",
+    savedShloks: "Saved shloks",
     signedOutTitle: "Save your journey",
     signedOutText: "Sign in — your streak, saved shloks and reading progress will follow you to every phone.",
     loginCta: "Log in / Sign up",
