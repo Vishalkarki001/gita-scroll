@@ -64,6 +64,8 @@ npm start
 npm run check        # typecheck + lint + tests
 npm test             # node:test (streak, content + translations, search, i18n, accounts/merge, AI matcher)
 npm run test:rls     # security test against the real Supabase: 55 checks (needs .env with the secret key)
+npm run test:attack  # attacker-style HTTP checks against a running server (BASE=…; default localhost:3123)
+npm run test:ui      # browser test in installed Chrome: login, menus, profile, settings, theme, Hindi, admin
 npm run loadtest:site            # k6: members reading (BASE=…, PEAK=…, COOKIE=<session cookie>; without COOKIE: signed-out visitors)
 RATE=100 npm run loadtest:db     # k6: signed-in readers' batched writes to Supabase
 npm run icons        # regenerate app icons (needs Python Pillow)
