@@ -1,5 +1,7 @@
 "use client";
 
+import { Switch } from "@/components/ui/switch";
+import { useId } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ArrowRight, Bookmark, ChevronRight, MessageCircleQuestion, Monitor, Moon, Search, Sun } from "lucide-react";
@@ -18,18 +20,15 @@ import { useI18n } from "@/i18n/client";
 import type { Dict } from "@/i18n/dictionaries";
 
 function Toggle({ label, hint, checked, onChange }: { label: string; hint?: string; checked: boolean; onChange: (v: boolean) => void }) {
+  const id = useId();
   return (
-    <label className="flex cursor-pointer items-center justify-between gap-4 py-3.5">
-      <span>
+    <div className="flex items-center justify-between gap-4 py-3.5">
+      <label htmlFor={id} className="cursor-pointer">
         <span className="block font-medium">{label}</span>
         {hint && <span className="block text-sm text-muted">{hint}</span>}
-      </span>
-      <input type="checkbox" className="peer sr-only" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span
-        aria-hidden
-        className="relative h-7 w-12 shrink-0 rounded-full border border-line bg-surface-2 transition peer-checked:border-accent peer-checked:bg-accent peer-focus-visible:ring-2 peer-focus-visible:ring-accent/50 after:absolute after:top-[3px] after:left-[3px] after:size-5 after:rounded-full after:bg-surface after:shadow after:transition peer-checked:after:translate-x-5"
-      />
-    </label>
+      </label>
+      <Switch id={id} checked={checked} onCheckedChange={onChange} />
+    </div>
   );
 }
 

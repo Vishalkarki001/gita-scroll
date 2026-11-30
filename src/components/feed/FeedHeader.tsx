@@ -6,6 +6,7 @@ import { ArrowLeft, Search } from "lucide-react";
 import { StreakChip } from "@/components/layout/StreakChip";
 import { Wordmark } from "@/components/ui/Brand";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
+import { InstallButton } from "@/components/pwa/InstallButton";
 import { useI18n } from "@/i18n/client";
 
 interface Props {
@@ -46,6 +47,7 @@ export function FeedHeader({ title, subtitle, backHref, brand, progress }: Props
             <Search size={19} aria-hidden />
           </Link>
         )}
+        <InstallButton className="md:hidden" />
         <LanguageSwitcher />
         <StreakChip />
       </div>

@@ -8,6 +8,7 @@ import { Diya, Wordmark } from "@/components/ui/Brand";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeIconButton } from "@/components/layout/ThemeMenu";
 import { AccountCta } from "./AccountCta";
+import { InstallButton } from "@/components/pwa/InstallButton";
 
 /** Frame for the public Gita library: simple header, the page, and a footer full of useful links. */
 export async function PublicShell({ children }: { children: ReactNode }) {
@@ -30,6 +31,7 @@ export async function PublicShell({ children }: { children: ReactNode }) {
             </Link>
           </nav>
           <div className="ml-auto flex items-center gap-1">
+            <InstallButton />
             <ThemeIconButton />
             <LanguageSwitcher />
             <AccountCta />

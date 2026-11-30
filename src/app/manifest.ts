@@ -13,7 +13,7 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait",
     background_color: "#f4ecdd",
     theme_color: "#f4ecdd",
-    lang: "hi",
+    lang: "en",
     categories: ["books", "education", "lifestyle"],
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
@@ -21,9 +21,9 @@ export default function manifest(): MetadataRoute.Manifest {
       { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     shortcuts: [
-      { name: "Gita se poochho", url: "/ask" },
-      { name: "Mood se padho", url: "/mood" },
-      { name: "Saved shlok", url: "/saved" },
+      { name: "Ask the Gita", url: "/ask" },
+      { name: "Shloks for your mood", url: "/mood" },
+      { name: "Saved shloks", url: "/saved" },
     ],
   };
 }

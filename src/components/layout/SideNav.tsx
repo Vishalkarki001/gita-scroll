@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/sidebar";
 import { NavUser } from "@/components/account/AccountMenu";
 import { SidebarThemeButton } from "./ThemeMenu";
+import { SidebarInstallButton } from "@/components/pwa/InstallButton";
 import { TABS } from "./nav-tabs";
 
 /**
@@ -83,6 +84,7 @@ export function SideNav() {
       </SidebarContent>
 
       <SidebarFooter className="border-t border-line">
+        <SidebarInstallButton />
         <SidebarThemeButton />
         <NavUser />
       </SidebarFooter>

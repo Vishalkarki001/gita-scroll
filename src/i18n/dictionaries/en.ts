@@ -249,6 +249,10 @@ export const en = {
     resetConfirm: "Reset your streak and progress? Your saved verses will stay.",
   },
   install: {
+    short: "Install app",
+    later: "Not now",
+    done: "Gita Scroll is on your home screen 🙏",
+    iosTitle: "Add Gita Scroll to your home screen",
     title: "Install it like an app",
     text: "Opens in one tap from your home screen, and works offline too.",
     button: "Install",

@@ -4,6 +4,7 @@ import { SideNav } from "@/components/layout/SideNav";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { ThemeWatcher } from "@/components/layout/ThemeWatcher";
 import { ServiceWorkerRegister } from "@/components/pwa/ServiceWorkerRegister";
+import { InstallBanner } from "@/components/pwa/InstallBanner";
 import { displayFont, sanskritFont, uiFont } from "@/lib/fonts";
 import { SITE } from "@/lib/site";
 import { THEME_COLORS, THEME_SCRIPT } from "@/lib/theme";
@@ -61,7 +62,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
       </head>
-      <body className="paper h-dvh overflow-hidden font-sans text-[15px]">
+      <body className="paper h-dvh overflow-clip font-sans text-[15px]">
         <I18nProvider lang={lang}>
           {/* Phones: one column + bottom bar. Tablets/desktops: side bar + wide content. */}
           <SidebarProvider>
@@ -73,6 +74,7 @@ export default async function RootLayout({ children }: LayoutProps<"/[lang]">) {
           </SidebarProvider>
           <ThemeWatcher />
           <ServiceWorkerRegister />
+          <InstallBanner />
           <AccountBoot />
           <Toaster />
         </I18nProvider>

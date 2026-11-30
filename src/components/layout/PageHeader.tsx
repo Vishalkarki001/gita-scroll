@@ -9,6 +9,7 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { AccountButton } from "@/components/account/AccountMenu";
 import { PAGE_WIDTH, type PageWidth } from "./nav-tabs";
 import { ThemeIconButton } from "./ThemeMenu";
+import { InstallButton } from "@/components/pwa/InstallButton";
 import { useI18n } from "@/i18n/client";
 
 interface Props {
@@ -47,6 +48,7 @@ export function PageHeader({ title, subtitle, kicker, backHref, action, width = 
         </div>
         <div className="mb-1 flex items-center gap-1 self-center">
           {action}
+          <InstallButton className="md:hidden" />
           {minimal && <ThemeIconButton />}
           <LanguageSwitcher />
           {!minimal && <StreakChip />}

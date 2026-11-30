@@ -1,5 +1,8 @@
 "use client";
 
+// Catch the browser's install event as early as possible (see src/lib/install.ts).
+import "@/lib/install";
+
 import { useEffect, useState } from "react";
 import { RefreshCw } from "lucide-react";
 import { useI18n } from "@/i18n/client";
