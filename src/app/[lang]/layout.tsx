@@ -28,6 +28,11 @@ export async function generateMetadata(): Promise<Metadata> {
     appleWebApp: { capable: true, title: SITE.name, statusBarStyle: "default" },
     openGraph: { siteName: SITE.name, type: "website", locale: LANG_META[lang].ogLocale },
     formatDetection: { telephone: false },
+    // Search Console / Bing Webmaster ownership checks: set these in Vercel (no code change needed).
+    verification: {
+      google: process.env.GOOGLE_SITE_VERIFICATION || undefined,
+      other: process.env.BING_SITE_VERIFICATION ? { "msvalidate.01": process.env.BING_SITE_VERIFICATION } : undefined,
+    },
     alternates: {
       canonical: localize(lang, "/"),
       languages: { en: "/", hi: "/hi", "x-default": "/" },
