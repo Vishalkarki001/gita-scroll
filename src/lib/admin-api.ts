@@ -53,6 +53,19 @@ export interface AdminActivity {
   detail: string | null;
 }
 
+export interface AdminVisitors {
+  days: number;
+  visitors: number;
+  views: number;
+  login_visitors: number;
+  signups: number;
+  active_signups: number;
+  daily: { day: string; visitors: number; views: number }[];
+  sources: { name: string; visitors: number }[];
+  countries: { code: string | null; visitors: number }[];
+  pages: { path: string; views: number; visitors: number }[];
+  devices: { name: string; visitors: number }[];
+}
 export interface AdminLogin {
   at: string;
   provider: string | null;
@@ -76,6 +89,7 @@ export const adminApi = {
   stats: () => call<AdminStats>("admin_stats"),
   users: () => call<AdminUser[]>("admin_users"),
   activity: (limit = 80) => call<AdminActivity[]>("admin_activity", { p_limit: limit }),
+  visitors: (days = 7) => call<AdminVisitors>("admin_visitors", { p_days: days }),
   logins: (user: string) => call<AdminLogin[]>("admin_user_logins", { p_user: user, p_limit: 20 }),
   setRole: (user: string, role: "user" | "admin") => call<null>("admin_set_role", { p_user: user, p_role: role }),
   setBlocked: (user: string, blocked: boolean) => call<null>("admin_set_blocked", { p_user: user, p_blocked: blocked }),

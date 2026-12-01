@@ -8,7 +8,7 @@ import { shortDay } from "./format";
  * baseline, 2px gaps, a recessive baseline, and a hover/focus readout. A hidden table carries
  * the same numbers for screen readers.
  */
-export function BarChart({ title, unit, data }: { title: string; unit: string; data: { day: string; value: number }[] }) {
+export function BarChart({ title, unit, data, period = "30 days" }: { title: string; unit: string; data: { day: string; value: number }[]; period?: string }) {
   const [hover, setHover] = useState<number | null>(null);
   const max = Math.max(1, ...data.map((d) => d.value));
   const total = data.reduce((s, d) => s + d.value, 0);
@@ -23,10 +23,10 @@ export function BarChart({ title, unit, data }: { title: string; unit: string; d
       <figcaption className="flex items-baseline justify-between gap-3">
         <span className="font-semibold">{title}</span>
         <span className="text-xs tabular-nums text-muted">
-          {shown ? `${shortDay(shown.day)}: ${shown.value} ${unit}` : `30 days: ${total} ${unit}`}
+          {shown ? `${shortDay(shown.day)}: ${shown.value} ${unit}` : `${period}: ${total} ${unit}`}
         </span>
       </figcaption>
-      <svg viewBox={`0 0 ${W} ${H + 1}`} className="mt-3 block h-24 w-full" role="img" aria-label={`${title}, last 30 days`} onMouseLeave={() => setHover(null)}>
+      <svg viewBox={`0 0 ${W} ${H + 1}`} className="mt-3 block h-24 w-full" role="img" aria-label={`${title}, last ${period}`} onMouseLeave={() => setHover(null)}>
         {data.map((d, i) => {
           const h = d.value === 0 ? 0 : Math.max(3, (d.value / max) * H);
           const x = i * (bw + gap);

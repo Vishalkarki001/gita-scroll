@@ -224,6 +224,17 @@ try {
   ok("a blocked member can't ask (token still valid)", Boolean(blockedAsk.error), blockedAsk.error?.message);
   await admin.auth.admin.updateUserById(B.id, { ban_duration: "none" });
 
+  // ---- visitors (admin "Visitors" section) ----
+  const visDay = new Date(Date.now() + 330 * 60000).toISOString().slice(0, 10);
+  const fakeVisit = await anon.rpc("log_visit", { p_visitor: "b".repeat(32), p_path: "/spam", p_source: "Spam", p_country: null, p_device: "mobile", p_day: visDay, p_sig: "0".repeat(64) });
+  ok("a visit without our server's signature is ignored", fakeVisit.data === false, JSON.stringify(fakeVisit.data));
+  const readVisits = await A.client.from("site_visits").select("*").limit(1);
+  ok("users can't read the visits table", Boolean(readVisits.error) || readVisits.data.length === 0, readVisits.error?.code);
+  const visNormal = await A.client.rpc("admin_visitors", { p_days: 7 });
+  ok("a normal user can't open the visitor numbers", Boolean(visNormal.error), visNormal.error?.code);
+  const secrets = await A.client.schema("private").from("app_secrets").select("*");
+  ok("the private schema (visit secret) isn't reachable", Boolean(secrets.error) || (secrets.data ?? []).length === 0, secrets.error?.code);
+
   // ---- reset + delete ----
   const rs = await B.client.rpc("reset_my_progress");
   ok("reset_my_progress works", !rs.error, rs.error?.message);

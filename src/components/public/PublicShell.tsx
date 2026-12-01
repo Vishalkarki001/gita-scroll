@@ -8,6 +8,7 @@ import { Diya, Wordmark } from "@/components/ui/Brand";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { ThemeIconButton } from "@/components/layout/ThemeMenu";
 import { AccountCta } from "./AccountCta";
+import { VisitBeacon } from "./VisitBeacon";
 import { InstallButton } from "@/components/pwa/InstallButton";
 
 /** Frame for the public Gita library: simple header, the page, and a footer full of useful links. */
@@ -16,6 +17,7 @@ export async function PublicShell({ children }: { children: ReactNode }) {
   const p = t.pub;
   return (
     <div className="scroll-area h-full overflow-y-auto">
+      <VisitBeacon />
       <header className="pt-safe sticky top-0 z-20 border-b border-line/70 bg-bg/92 backdrop-blur-md">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-4 md:px-6">
           <Link href={localize(lang, "/")} className="flex items-center gap-2" aria-label="Gita Scroll">

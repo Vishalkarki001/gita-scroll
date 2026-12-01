@@ -52,6 +52,11 @@ SQL migrations** (no ORM).
 7. **GitHub → Settings → Secrets → Actions:** `SUPABASE_DB_PASSWORD`, so `.github/workflows/supabase-migrations.yml`
    applies new migrations on every push to `main`.
 
+**Visitors (admin):** public pages send a cookie-free page view to `/api/v`; the server signs it with
+`VISITS_SECRET` and the database (`log_visit`) only accepts signed views. The secret lives in `.env`, in Vercel,
+and in `private.app_secrets` (name `visits`) — the three must match. Rows older than 90 days are cleaned nightly
+when the `pg_cron` extension is enabled (Database → Extensions).
+
 **Languages:** English is the default (plain URLs); Hindi lives under `/hi/…`. Old Hinglish `/hl/…` links redirect to
 English. A Hindi choice is remembered in the `gita-lang` cookie.
 

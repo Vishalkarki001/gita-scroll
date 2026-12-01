@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { Activity as ActivityIcon, ArrowLeft, LayoutDashboard, Loader2, RefreshCw, ShieldAlert, Users as UsersIcon } from "lucide-react";
+import { Activity as ActivityIcon, ArrowLeft, Globe, LayoutDashboard, Loader2, Menu, RefreshCw, ShieldAlert, Users as UsersIcon } from "lucide-react";
 import { useAccount } from "@/lib/account";
 import { adminApi, type AdminActivity, type AdminStats, type AdminUser } from "@/lib/admin-api";
 import { useI18n } from "@/i18n/client";
@@ -20,24 +20,27 @@ import {
   SidebarMenuItem,
   SidebarRail,
   SidebarTrigger,
+  useSidebar,
 } from "@/components/ui/sidebar";
 import { SidebarThemeButton, ThemeIconButton } from "@/components/layout/ThemeMenu";
 import { Dashboard } from "./Dashboard";
 import { Users } from "./Users";
 import { Activity } from "./Activity";
+import { Visitors } from "./Visitors";
 
-type Section = "dashboard" | "users" | "activity";
+type Section = "dashboard" | "visitors" | "users" | "activity";
 type Data = { stats: AdminStats; users: AdminUser[]; activity: AdminActivity[] };
 
 const NAV: { id: Section; label: string; title: string; icon: typeof UsersIcon }[] = [
   { id: "dashboard", label: "Dashboard", title: "Dashboard", icon: LayoutDashboard },
+  { id: "visitors", label: "Visitors", title: "Visitors — who comes to the site", icon: Globe },
   { id: "users", label: "Users", title: "Users", icon: UsersIcon },
   { id: "activity", label: "Activity", title: "Activity — who did what, when", icon: ActivityIcon },
 ];
 
 function sectionFromHash(): Section {
   const h = typeof window === "undefined" ? "" : window.location.hash.slice(1);
-  return h === "users" || h === "activity" ? h : "dashboard";
+  return h === "visitors" || h === "users" || h === "activity" ? h : "dashboard";
 }
 
 /** Everything the panel shows, in one round of database calls. */
@@ -78,8 +81,10 @@ export function AdminApp() {
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
+  const { setOpenMobile } = useSidebar();
   const go = (s: Section) => {
     setSection(s);
+    setOpenMobile(false); // phones: close the menu sheet after choosing
     history.replaceState(null, "", s === "dashboard" ? window.location.pathname : `#${s}`);
     document.getElementById("admin-scroll")?.scrollTo({ top: 0 });
   };
@@ -134,7 +139,7 @@ export function AdminApp() {
 
   return (
     <div className="flex h-full">
-      <Sidebar aria-label="Admin">
+      <Sidebar aria-label="Admin" mobile="sheet" title="Admin menu">
         <SidebarHeader className="pt-5">
           <div className="flex items-center gap-2 px-1 group-data-[collapsible=icon]:flex-col group-data-[collapsible=icon]:px-0">
             <Link href={href("/")} className="flex min-w-0 flex-1 items-center gap-2 px-1.5 group-data-[collapsible=icon]:flex-none group-data-[collapsible=icon]:px-0">
@@ -144,7 +149,8 @@ export function AdminApp() {
                 <span className="text-[11px] font-bold tracking-widest text-accent uppercase">Admin</span>
               </span>
             </Link>
-            <SidebarTrigger label="Toggle sidebar" />
+            {/* Phones: the sheet has its own close (✕) button */}
+            <SidebarTrigger label="Toggle sidebar" className="max-md:hidden" />
           </div>
         </SidebarHeader>
 
@@ -193,10 +199,12 @@ export function AdminApp() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="pt-safe sticky top-0 z-10 border-b border-line bg-bg/92 backdrop-blur-md">
           <div className="flex h-14 items-center gap-2 px-4 md:px-6">
-            <Link href={href("/")} aria-label="Back to the app" className="-ml-1.5 grid size-9 place-items-center rounded-full hover:bg-surface-2 md:hidden">
-              <ArrowLeft size={18} aria-hidden />
-            </Link>
-            <h1 className="min-w-0 flex-1 truncate font-display text-lg">{current.title}</h1>
+            {/* Phones: ☰ opens the admin menu (the same side bar, as a sheet) */}
+            <SidebarTrigger label="Open admin menu" icon={<Menu className="size-5" aria-hidden />} className="-ml-1.5 size-9 text-ink md:hidden" />
+            <h1 className="min-w-0 flex-1 truncate font-display text-lg">
+              <span className="md:hidden">{current.label}</span>
+              <span className="hidden md:inline">{current.title}</span>
+            </h1>
             <ThemeIconButton className="md:hidden" />
             <button
               type="button"
@@ -210,27 +218,12 @@ export function AdminApp() {
               <span className="hidden sm:inline">Refresh</span>
             </button>
           </div>
-          {/* Phones: the sections as tabs (the side bar is for bigger screens) */}
-          <div role="tablist" className="flex gap-1 px-4 pb-2.5 md:hidden">
-            {NAV.map(({ id, label }) => (
-              <button
-                key={id}
-                type="button"
-                role="tab"
-                aria-selected={section === id}
-                onClick={() => go(id)}
-                className={`flex-1 rounded-full py-1.5 text-xs font-semibold ${section === id ? "bg-accent text-on-accent" : "bg-surface-2 text-muted"}`}
-              >
-                {label}
-                {counts[id] !== undefined && ` (${counts[id]})`}
-              </button>
-            ))}
-          </div>
         </header>
 
         <div id="admin-scroll" className="scroll-area min-h-0 flex-1 overflow-y-auto">
           <div className="mx-auto w-full max-w-6xl px-4 py-5 md:px-6 md:py-6">
             {section === "dashboard" && <Dashboard stats={data.stats} />}
+            {section === "visitors" && <Visitors />}
             {section === "users" && <Users users={data.users} meId={me.id} onChanged={load} />}
             {section === "activity" && <Activity items={data.activity} />}
           </div>

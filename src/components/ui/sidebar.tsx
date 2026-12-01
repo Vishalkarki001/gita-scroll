@@ -5,11 +5,13 @@ import { Slot } from "radix-ui";
 import { PanelLeftIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "./tooltip";
+import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./sheet";
 
 /**
- * shadcn/ui Sidebar, trimmed to what Gita Scroll uses: a desktop/tablet side bar (md and up) that
- * collapses to icons (button, rail or Ctrl/⌘+B) with tooltips. Phones use the bottom tab bar, so
- * there is no mobile sheet. The collapsed choice is remembered on this device.
+ * shadcn/ui Sidebar for Gita Scroll: a desktop/tablet side bar (md and up) that collapses to icons
+ * (button, rail or Ctrl/⌘+B) with tooltips; the collapsed choice is remembered on this device.
+ * On phones a sidebar can become a sheet that slides in from the left (`mobile="sheet"`, used by
+ * the admin panel); the app itself uses the bottom tab bar there instead.
  */
 
 const SIDEBAR_WIDTH = "15rem";
@@ -39,10 +41,22 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+// ---- phone or not (same breakpoint as Tailwind's md) ----
+const MOBILE_QUERY = "(max-width: 767px)";
+function subscribeMobile(listener: () => void) {
+  const mql = window.matchMedia(MOBILE_QUERY);
+  mql.addEventListener("change", listener);
+  return () => mql.removeEventListener("change", listener);
+}
+const readMobile = () => window.matchMedia(MOBILE_QUERY).matches;
+
 type SidebarContextProps = {
   state: "expanded" | "collapsed";
   open: boolean;
   setOpen: (open: boolean) => void;
+  isMobile: boolean;
+  openMobile: boolean;
+  setOpenMobile: (open: boolean) => void;
   toggleSidebar: () => void;
 };
 
@@ -56,8 +70,10 @@ function useSidebar() {
 
 function SidebarProvider({ className, style, children, ...props }: React.ComponentProps<"div">) {
   const open = React.useSyncExternalStore(subscribe, readOpen, () => true);
+  const isMobile = React.useSyncExternalStore(subscribeMobile, readMobile, () => false);
+  const [openMobile, setOpenMobile] = React.useState(false);
   const setOpen = React.useCallback((value: boolean) => writeOpen(value), []);
-  const toggleSidebar = React.useCallback(() => writeOpen(!readOpen()), []);
+  const toggleSidebar = React.useCallback(() => (isMobile ? setOpenMobile((o) => !o) : writeOpen(!readOpen())), [isMobile]);
 
   React.useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -71,7 +87,10 @@ function SidebarProvider({ className, style, children, ...props }: React.Compone
   }, [toggleSidebar]);
 
   const state = open ? "expanded" : "collapsed";
-  const value = React.useMemo<SidebarContextProps>(() => ({ state, open, setOpen, toggleSidebar }), [state, open, setOpen, toggleSidebar]);
+  const value = React.useMemo<SidebarContextProps>(
+    () => ({ state, open, setOpen, isMobile, openMobile, setOpenMobile, toggleSidebar }),
+    [state, open, setOpen, isMobile, openMobile, toggleSidebar],
+  );
 
   return (
     <SidebarContext.Provider value={value}>
@@ -89,8 +108,29 @@ function SidebarProvider({ className, style, children, ...props }: React.Compone
   );
 }
 
-function Sidebar({ className, children, ...props }: React.ComponentProps<"div">) {
-  const { state } = useSidebar();
+function Sidebar({
+  className,
+  children,
+  mobile = "hidden",
+  title = "Menu",
+  ...props
+}: React.ComponentProps<"div"> & { mobile?: "hidden" | "sheet"; title?: string }) {
+  const { state, isMobile, openMobile, setOpenMobile } = useSidebar();
+  if (isMobile && mobile === "sheet") {
+    return (
+      <Sheet open={openMobile} onOpenChange={setOpenMobile}>
+        <SheetContent side="left" className="w-72 max-w-[85vw] p-0" closeLabel="Close menu">
+          <SheetHeader className="sr-only">
+            <SheetTitle>{title}</SheetTitle>
+            <SheetDescription>{title}</SheetDescription>
+          </SheetHeader>
+          <div data-sidebar="sidebar" data-mobile="true" className="flex h-full w-full flex-col bg-bg">
+            {children}
+          </div>
+        </SheetContent>
+      </Sheet>
+    );
+  }
   return (
     <div className="group peer hidden text-ink md:block" data-state={state} data-collapsible={state === "collapsed" ? "icon" : ""} data-slot="sidebar">
       {/* Keeps the page content clear of the fixed side bar */}
@@ -114,7 +154,13 @@ function Sidebar({ className, children, ...props }: React.ComponentProps<"div">)
   );
 }
 
-function SidebarTrigger({ className, onClick, label = "Toggle sidebar", ...props }: React.ComponentProps<"button"> & { label?: string }) {
+function SidebarTrigger({
+  className,
+  onClick,
+  label = "Toggle sidebar",
+  icon,
+  ...props
+}: React.ComponentProps<"button"> & { label?: string; icon?: React.ReactNode }) {
   const { toggleSidebar } = useSidebar();
   return (
     <button
@@ -132,7 +178,7 @@ function SidebarTrigger({ className, onClick, label = "Toggle sidebar", ...props
       }}
       {...props}
     >
-      <PanelLeftIcon className="size-4" aria-hidden />
+      {icon ?? <PanelLeftIcon className="size-4" aria-hidden />}
       <span className="sr-only">{label}</span>
     </button>
   );
@@ -150,7 +196,7 @@ function SidebarRail({ className, label = "Toggle sidebar", ...props }: React.Co
       onClick={toggleSidebar}
       title={label}
       className={cn(
-        "absolute inset-y-0 -right-2 z-20 hidden w-4 cursor-w-resize transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-line group-data-[collapsible=icon]:cursor-e-resize sm:flex",
+        "absolute inset-y-0 -right-2 z-20 hidden w-4 cursor-w-resize transition-all ease-linear after:absolute after:inset-y-0 after:left-1/2 after:w-[2px] hover:after:bg-line group-data-[collapsible=icon]:cursor-e-resize md:flex",
         className,
       )}
       {...props}
@@ -228,7 +274,7 @@ function SidebarMenuButton({
   ...props
 }: React.ComponentProps<"button"> & { asChild?: boolean; isActive?: boolean; size?: keyof typeof MENU_SIZES; tooltip?: string }) {
   const Comp = asChild ? Slot.Root : "button";
-  const { state } = useSidebar();
+  const { state, isMobile } = useSidebar();
   const button = (
     <Comp
       data-slot="sidebar-menu-button"
@@ -243,7 +289,7 @@ function SidebarMenuButton({
   return (
     <Tooltip>
       <TooltipTrigger asChild>{button}</TooltipTrigger>
-      <TooltipContent side="right" align="center" hidden={state !== "collapsed"}>
+      <TooltipContent side="right" align="center" hidden={state !== "collapsed" || isMobile}>
         {tooltip}
       </TooltipContent>
     </Tooltip>
