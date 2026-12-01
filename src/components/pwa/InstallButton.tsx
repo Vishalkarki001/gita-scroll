@@ -38,7 +38,7 @@ export function InstallButton({ className = "" }: { className?: string }) {
         type="button"
         onClick={() => void run()}
         title={label}
-        className={`inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent-soft px-3 text-xs font-semibold text-accent hover:border-accent ${className}`}
+        className={`press inline-flex h-8 items-center gap-1.5 rounded-full border border-accent/40 bg-accent-soft px-3 text-xs font-semibold text-accent hover:border-accent ${className}`}
       >
         <Download size={14} aria-hidden />
         <span className="hidden sm:inline">{label}</span>

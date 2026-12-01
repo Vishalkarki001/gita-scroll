@@ -23,26 +23,33 @@ interface Props {
 const circle =
   "grid size-11 place-items-center rounded-full border border-line bg-surface/85 text-ink shadow-[0_1px_0_var(--line)] backdrop-blur-sm transition-colors group-hover:border-accent/50";
 
+/** Directions the save sparks fly in (px). */
+const SPARKS = [
+  [0, -26],
+  [22, -14],
+  [24, 10],
+  [0, 26],
+  [-24, 10],
+  [-22, -14],
+] as const;
+
 function ActionButton({
   label,
   onClick,
   pressed,
+  breathing,
   children,
 }: {
   label: string;
   onClick: () => void;
   pressed?: boolean;
+  /** Gentle pulse while something is running (audio). */
+  breathing?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={label}
-      aria-pressed={pressed}
-      className="group flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-muted transition-transform active:scale-90"
-    >
-      <span className={circle}>{children}</span>
+    <button type="button" onClick={onClick} aria-label={label} aria-pressed={pressed} className="press group flex w-14 flex-col items-center gap-1 text-[11px] font-medium text-muted">
+      <span className={`${circle} relative ${breathing ? "breathe" : ""}`}>{children}</span>
       {label}
     </button>
   );
@@ -55,6 +62,8 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
   const [playing, setPlaying] = useState(false);
   const [sharing, setSharing] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+  // Bumped on every tap of Save, so the squash-and-stretch plays for taps only (not on load).
+  const [savePop, setSavePop] = useState(0);
 
   useEffect(() => {
     if (!active && playing) stopSpeaking();
@@ -101,15 +110,23 @@ export function ShlokActions({ shlok, speakerName, active = true, layout = "rail
 
   function onSave() {
     actions.toggleBookmark(shlok.id);
+    setSavePop((n) => n + 1);
     setToast(saved ? t.actions.removed : t.actions.added);
   }
 
   return (
     <div className={`relative ${layout === "rail" ? "flex flex-col gap-3.5" : "flex justify-center gap-5"}`}>
       <ActionButton label={saved ? t.actions.saved : t.actions.save} onClick={onSave} pressed={saved}>
-        <Bookmark key={String(saved)} size={19} strokeWidth={1.8} className={saved ? "pop fill-accent text-accent" : ""} aria-hidden />
+        <Bookmark key={savePop} size={19} strokeWidth={1.8} className={`${savePop > 0 ? "squash-pop" : ""} ${saved ? "fill-accent text-accent" : ""}`} aria-hidden />
+        {saved && savePop > 0 && (
+          <span key={`s${savePop}`} aria-hidden>
+            {SPARKS.map(([dx, dy], i) => (
+              <span key={i} className="spark" style={{ "--dx": `${dx}px`, "--dy": `${dy}px`, animationDelay: "90ms" } as React.CSSProperties} />
+            ))}
+          </span>
+        )}
       </ActionButton>
-      <ActionButton label={playing ? t.actions.stop : t.actions.listen} onClick={onListen} pressed={playing}>
+      <ActionButton label={playing ? t.actions.stop : t.actions.listen} onClick={onListen} pressed={playing} breathing={playing}>
         {playing ? <Square size={15} className="fill-accent text-accent" aria-hidden /> : <Volume2 size={19} strokeWidth={1.8} aria-hidden />}
       </ActionButton>
       <ActionButton label={t.actions.share} onClick={onShare}>

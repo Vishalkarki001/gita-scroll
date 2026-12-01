@@ -144,7 +144,9 @@ export function MyJourney({ daily: pool, total }: { daily: DailyPick[]; total: n
             return (
               <li key={d.day} className="flex flex-col items-center gap-1">
                 <span className={`grid size-10 place-items-center rounded-full border ${d.lit ? "border-accent/40 bg-accent-soft" : "border-line bg-surface"}`}>
-                  <Diya size={20} lit={d.lit} />
+                  <span className={d.lit ? "light-up" : undefined} style={d.lit ? { animationDelay: `${i * 70}ms` } : undefined}>
+                    <Diya size={20} lit={d.lit} />
+                  </span>
                 </span>
                 <span className={`text-[11px] ${i === 6 ? "font-bold text-ink" : "text-faint"}`}>{i === 6 ? t.me.today : label}</span>
               </li>
@@ -163,7 +165,9 @@ export function MyJourney({ daily: pool, total }: { daily: DailyPick[]; total: n
         </div>
         <div className="mt-3 flex justify-between" aria-hidden>
           {Array.from({ length: DAILY_GOAL }, (_, i) => (
-            <Diya key={i} size={34} lit={i < todayCount} />
+            <span key={i} className={i < todayCount ? "light-up" : undefined} style={i < todayCount ? { animationDelay: `${200 + i * 120}ms` } : undefined}>
+              <Diya size={34} lit={i < todayCount} />
+            </span>
           ))}
         </div>
         <p className="mt-3 text-sm text-muted">

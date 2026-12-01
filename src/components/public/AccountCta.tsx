@@ -10,7 +10,7 @@ export function AccountCta({ size = "sm" }: { size?: "sm" | "lg" }) {
   const account = useAccount();
   const { t, href } = useI18n();
   const big = size === "lg";
-  const primary = `inline-flex items-center justify-center rounded-full bg-accent font-semibold text-on-accent hover:opacity-90 ${big ? "h-12 px-7 text-base" : "h-9 px-4 text-sm"}`;
+  const primary = `press inline-flex items-center justify-center rounded-full bg-accent font-semibold text-on-accent hover:opacity-90 ${big ? "h-12 px-7 text-base" : "h-9 px-4 text-sm"}`;
   if (account.status === "signedIn") {
     return (
       <Link href={href("/")} className={primary}>

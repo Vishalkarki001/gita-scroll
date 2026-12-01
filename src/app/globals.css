@@ -197,16 +197,155 @@ body {
   }
 }
 
+/* ---------- Motion principles: squash & stretch, anticipation, follow-through ----------
+   Small and calm (0.2–0.7 s), transform/opacity only (smooth on phones), and switched off for
+   people who ask their phone to reduce motion (see the media query below). */
+:root {
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1); /* overshoots a little, then settles */
+  --ease-smooth: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Press: a quick squash on tap (a bit wider, a bit shorter), springs back on release. */
+.press {
+  transition: transform 180ms var(--ease-spring);
+}
+.press:active {
+  transform: scale(1.04, 0.9);
+  transition-duration: 70ms;
+}
+
+/* Save: squash → stretch up → settle (follow-through). */
+.squash-pop {
+  animation: squash-pop 560ms var(--ease-smooth);
+  transform-origin: 50% 75%;
+}
+@keyframes squash-pop {
+  0% {
+    transform: scale(1, 1);
+  }
+  18% {
+    transform: scale(1.28, 0.68);
+  }
+  42% {
+    transform: translateY(-3px) scale(0.8, 1.26);
+  }
+  62% {
+    transform: scale(1.08, 0.94);
+  }
+  80% {
+    transform: scale(0.98, 1.02);
+  }
+  100% {
+    transform: scale(1, 1);
+  }
+}
+
+/* Little sindoor sparks that fly out when a shlok is saved. */
+.spark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 5px;
+  height: 5px;
+  margin: -2.5px;
+  border-radius: 999px;
+  background: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  animation: spark 600ms var(--ease-smooth) forwards;
+}
+@keyframes spark {
+  0% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.4);
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx), var(--dy)) scale(1);
+  }
+}
+
+/* Diya flare when a shlok counts: the flame dips first (anticipation), stretches up, settles. */
+.flare {
+  animation: flare 720ms var(--ease-smooth);
+  transform-origin: 50% 85%;
+}
+@keyframes flare {
+  0% {
+    transform: scale(1);
+  }
+  20% {
+    transform: scale(1.14, 0.78);
+  }
+  50% {
+    transform: scale(0.88, 1.3);
+  }
+  72% {
+    transform: scale(1.05, 0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Diyas lighting one after another (delay set per diya). */
+.light-up {
+  animation: light-up 620ms var(--ease-spring) both;
+  transform-origin: 50% 90%;
+}
+@keyframes light-up {
+  0% {
+    opacity: 0.35;
+    transform: scale(0.7, 0.6);
+  }
+  55% {
+    opacity: 1;
+    transform: scale(0.92, 1.18);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+/* Audio playing: the button breathes gently. */
+.breathe {
+  animation: breathe 1.8s ease-in-out infinite;
+}
+@keyframes breathe {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--accent) 35%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 7px color-mix(in oklab, var(--accent) 0%, transparent);
+  }
+}
+
+/* "Swipe up" hint: dips down first (anticipation), stretches up, squashes as it lands. */
 .nudge {
-  animation: nudge 1.6s ease-in-out infinite;
+  animation: nudge 1.8s var(--ease-smooth) infinite;
+  transform-origin: 50% 100%;
 }
 @keyframes nudge {
   0%,
   100% {
-    transform: translateY(0);
+    transform: translateY(0) scale(1);
   }
-  50% {
-    transform: translateY(-8px);
+  15% {
+    transform: translateY(4px) scale(1.14, 0.84);
+  }
+  42% {
+    transform: translateY(-11px) scale(0.88, 1.2);
+  }
+  62% {
+    transform: translateY(0) scale(1.1, 0.9);
+  }
+  76% {
+    transform: translateY(0) scale(1);
   }
 }
 
@@ -234,6 +373,10 @@ body {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     scroll-behavior: auto !important;
+    transition-duration: 1ms !important;
+  }
+  .press:active {
+    transform: none;
   }
 }
 

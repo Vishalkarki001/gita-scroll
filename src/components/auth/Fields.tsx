@@ -68,9 +68,9 @@ export function FormError({ children }: { children: ReactNode }) {
 }
 
 export const primaryButton =
-  "flex h-11 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition disabled:opacity-50";
+  "press flex h-11 w-full items-center justify-center gap-2 rounded-full bg-accent text-sm font-semibold text-on-accent transition disabled:opacity-50";
 export const secondaryButton =
-  "flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold transition hover:border-accent/50 disabled:opacity-50";
+  "press flex h-11 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface text-sm font-semibold transition hover:border-accent/50 disabled:opacity-50";
 
 /** Live checklist under a new-password field: each rule turns green once it's met. */
 export function PasswordRules({ password }: { password: string }) {
