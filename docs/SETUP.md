@@ -52,9 +52,11 @@ SQL migrations** (no ORM).
 7. **GitHub → Settings → Secrets → Actions:** `SUPABASE_DB_PASSWORD`, so `.github/workflows/supabase-migrations.yml`
    applies new migrations on every push to `main`.
 
-**Visitors (admin):** public pages send a cookie-free page view to `/api/v`; the server signs it with
-`VISITS_SECRET` and the database (`log_visit`) only accepts signed views. The secret lives in `.env`, in Vercel,
-and in `private.app_secrets` (name `visits`) — the three must match. Rows older than 90 days are cleaned nightly
+**Visitors (admin):** public pages send a cookie-free page view to `/api/v`; the server signs it and the
+database (`log_visit`) only accepts signed views. The secret is `sha256("gita-scroll/visits|" + ANTHROPIC_API_KEY)`
+(src/lib/visits-secret.ts), stored in the database as `private.app_secrets` (name `visits`) — nothing extra to set
+in Vercel. **If you rotate the Anthropic key, update that row** (or set `VISITS_SECRET` everywhere), otherwise
+visits stop being recorded. Rows older than 90 days are cleaned nightly
 when the `pg_cron` extension is enabled (Database → Extensions).
 
 **Languages:** English is the default (plain URLs); Hindi lives under `/hi/…`. Old Hinglish `/hl/…` links redirect to
