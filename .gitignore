@@ -43,3 +43,6 @@ next-env.d.ts
 
 # browser test artifacts
 /.playwright-mcp/
+
+# Supabase CLI scratch files
+supabase/.temp/
