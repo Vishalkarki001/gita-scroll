@@ -1,6 +1,6 @@
 import type { Mood } from "@/types/gita";
 
-export const MOODS: Mood[] = [
+export const MOODS: Omit<Mood, "topic">[] = [
   { id: "stress", label: "Stress / Tension", tagline: "Saans lo. Krishna ne yeh sab pehle hi samjha diya tha." },
   { id: "gussa", label: "Gussa", tagline: "Gussa kahan se aata hai aur kahan le jaata hai — dekh lo." },
   { id: "darr", label: "Darr / Anxiety", tagline: "Jo tum asal mein ho, usko koi cheez chhoo bhi nahi sakti." },

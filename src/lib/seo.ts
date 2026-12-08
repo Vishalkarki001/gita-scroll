@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { localize, type Lang } from "@/i18n/config";
 import { SITE } from "@/lib/site";
 
+export { fitTitle, TITLE_MAX } from "./seo-title";
+
 /** Absolute URL on this site (for structured data and the sitemap). */
 export function absolute(path: string): string {
   return new URL(path, SITE.url).toString();

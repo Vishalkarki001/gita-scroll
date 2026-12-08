@@ -55,6 +55,9 @@ export async function proxy(request: NextRequest) {
 
   // ---- 1. language ----
   const prefixed = first === "hi";
+  // Link-preview images are public, and Next writes their URLs with the hidden /en segment: serve
+  // them as they are, so WhatsApp / X / Google don't have to follow a redirect to fetch the card.
+  if (first === DEFAULT_LANG && /\/opengraph-image(?:-[\w-]+)?$/.test(pathname)) return NextResponse.next();
   if (!isContent && (first === DEFAULT_LANG || first === "hl")) {
     // /en/… typed by hand, or an old Hinglish link (that language was retired) → the clean English URL
     const clean = sameSitePath(pathname.slice(first.length + 1));

@@ -51,6 +51,9 @@ export async function PublicShell({ children }: { children: ReactNode }) {
               <Wordmark className="text-xl" />
             </Link>
             <p className="mt-3 max-w-xs text-muted">{p.footerAbout}</p>
+            <Link href={localize(lang, "/about")} className="mt-2 inline-block text-muted underline-offset-2 hover:text-accent hover:underline">
+              {p.aboutLink}
+            </Link>
           </div>
           <div>
             <p className="eyebrow">{p.navChapters}</p>

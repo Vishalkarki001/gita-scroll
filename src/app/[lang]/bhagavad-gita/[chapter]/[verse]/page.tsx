@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ArrowRight } from "lucide-react";
-import { getAllShloks, getChapter, getMoods, getNeighbours, getShlok, speakerName } from "@/lib/gita";
+import { getAllShloks, getChapter, getChapterShloks, getMoodShloks, getMoods, getNeighbours, getShlok, speakerName } from "@/lib/gita";
 import { gitaChapterPath, gitaHubPath, gitaTopicPath, gitaVersePath } from "@/lib/paths";
 import { parseChapterSlug, parseVerseSlug } from "@/lib/public-params";
-import { absolute, alternates, capitalize, clip, firstWords, plainLatin } from "@/lib/seo";
+import { absolute, alternates, capitalize, clip, firstWords, fitTitle, plainLatin } from "@/lib/seo";
 import { fmt, localize, type Lang } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { num } from "@/lib/devanagari";
@@ -15,6 +15,9 @@ import { MoodIcon } from "@/components/ui/MoodIcon";
 import { PublicShell } from "@/components/public/PublicShell";
 import { AccountCta } from "@/components/public/AccountCta";
 import { JsonLd } from "@/components/public/JsonLd";
+import { faqJsonLd } from "@/components/public/Faq";
+import { CONTENT_UPDATED } from "@/lib/site";
+import type { Shlok } from "@/types/gita";
 
 export function generateStaticParams() {
   return getAllShloks().map((s) => ({ chapter: `chapter-${s.chapter}`, verse: `verse-${s.verse}` }));
@@ -33,8 +36,9 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/bhagavad-g
   if (!s) return {};
   // English titles carry the opening words as people type them ("Karmany-evadhikaras te ma phaleshu");
   // Hindi titles carry the Devanagari opening.
-  const start = lang === "hi" ? firstWords(s.sanskrit[0], 3) : capitalize(plainLatin(firstWords(s.transliteration[0], 4)));
-  const title = fmt(t.pub.verseMetaTitle, { id: s.id, start });
+  // As many opening words as fit in a search result (long Sanskrit compounds can take the whole line).
+  const start = (n: number) => (lang === "hi" ? firstWords(s.sanskrit[0], n) : capitalize(plainLatin(firstWords(s.transliteration[0], n))));
+  const title = fitTitle(...[4, 3, 2, 1].map((n) => fmt(t.pub.verseMetaTitle, { id: s.id, start: start(n) })), fmt(t.pub.verseMetaTitleBare, { id: s.id }));
   const path = `/bhagavad-gita/chapter-${s.chapter}/verse-${s.verse}`;
   return {
     title: { absolute: title },
@@ -55,6 +59,9 @@ export default async function PublicVersePage({ params }: PageProps<"/[lang]/bha
   const moods = getMoods(lang).filter((m) => s.moods?.includes(m.id));
   const url = absolute(gitaVersePath(s, lang));
   const h1 = fmt(p.verseH1, { c: num(lang, s.chapter), v: num(lang, s.verse) });
+  const count = getChapterShloks(s.chapter, lang).length;
+  const facts = { speaker, v: s.verse, count, n: s.chapter, name: chapter.title, id: s.id };
+  const related = moods.length ? relatedVerses(s, getMoodShloks(moods[0].id, lang)) : [];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -77,9 +84,18 @@ export default async function PublicVersePage({ params }: PageProps<"/[lang]/bha
         text: s.sanskrit.join(" "),
         abstract: s.meaning,
         about: s.lesson,
+        position: s.verse,
+        dateModified: CONTENT_UPDATED,
         isPartOf: { "@type": "Book", name: "Bhagavad Gita", url: absolute(gitaHubPath(lang)) },
+        author: { "@type": "Organization", name: "Gita Scroll", url: absolute(localize(lang, "/about")) },
         publisher: { "@type": "Organization", name: "Gita Scroll" },
       },
+      // Each answer is on the page: the meaning section, the line under the title, the lesson box.
+      faqJsonLd([
+        { q: fmt(p.verseQMeaning, { id: s.id }), a: s.meaning },
+        { q: fmt(p.verseQSpeaker, { id: s.id }), a: fmt(p.verseASpeaker, facts) },
+        { q: fmt(p.verseQLesson, { id: s.id }), a: s.lesson },
+      ]),
     ],
   };
 
@@ -96,7 +112,7 @@ export default async function PublicVersePage({ params }: PageProps<"/[lang]/bha
         </nav>
 
         <h1 className="mt-3 font-display text-[2.2rem] leading-tight md:text-5xl">{h1}</h1>
-        <p className="mt-1 text-sm text-muted">{fmt(p.spokenBy, { name: speaker })}</p>
+        <p className="mt-1 text-sm text-muted">{fmt(p.verseFacts, { ...facts, v: num(lang, s.verse), count: num(lang, count), n: num(lang, s.chapter) })}</p>
 
         <section aria-labelledby="sa" className="relative mt-6 rounded-sm bg-surface px-6 py-9 shadow-[0_1px_0_var(--line),0_12px_30px_-18px_rgb(0_0_0/0.35)]">
           <Frame inset={8} />
@@ -122,6 +138,22 @@ export default async function PublicVersePage({ params }: PageProps<"/[lang]/bha
                 <li key={m.id}>
                   <Link href={gitaTopicPath(m.id, lang)} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm hover:border-accent/50">
                     <MoodIcon mood={m.id} size={15} className="text-accent" /> {m.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {related.length > 0 && (
+          <section className="mt-10">
+            <h2 className="font-display text-2xl">{fmt(p.relatedHeading, { topic: moods[0].topic })}</h2>
+            <ul className="mt-3 divide-y divide-line border-y border-line">
+              {related.map((r) => (
+                <li key={r.id}>
+                  <Link href={gitaVersePath(r, lang)} className="group flex gap-4 py-3 hover:bg-surface/60 md:px-2">
+                    <span className="w-14 shrink-0 font-display text-lg text-accent tabular-nums">{num(lang, r.id)}</span>
+                    <span className="min-w-0 flex-1 font-semibold group-hover:text-accent">{r.lesson}</span>
                   </Link>
                 </li>
               ))}
@@ -162,4 +194,15 @@ export default async function PublicVersePage({ params }: PageProps<"/[lang]/bha
       </article>
     </PublicShell>
   );
+}
+
+/** Up to four other verses on the same topic, the closest ones in the Gita first (not the neighbours). */
+function relatedVerses(s: Shlok, sameTopic: Shlok[]): Shlok[] {
+  const order = (x: Shlok) => x.chapter * 1000 + x.verse;
+  const here = order(s);
+  return sameTopic
+    .filter((x) => x.id !== s.id && Math.abs(order(x) - here) > 1)
+    .sort((a, b) => Math.abs(order(a) - here) - Math.abs(order(b) - here))
+    .slice(0, 4)
+    .sort((a, b) => order(a) - order(b));
 }

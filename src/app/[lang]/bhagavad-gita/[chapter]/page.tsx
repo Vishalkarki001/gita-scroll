@@ -5,13 +5,18 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { getChapter, getChapterShloks, getChapters } from "@/lib/gita";
 import { gitaChapterPath, gitaHubPath, gitaVersePath } from "@/lib/paths";
 import { parseChapterSlug } from "@/lib/public-params";
-import { absolute, alternates, clip } from "@/lib/seo";
+import { absolute, alternates, clip, fitTitle } from "@/lib/seo";
 import { fmt, localize, type Lang } from "@/i18n/config";
 import { getI18n } from "@/i18n/server";
 import { num } from "@/lib/devanagari";
 import { PublicShell } from "@/components/public/PublicShell";
 import { AccountCta } from "@/components/public/AccountCta";
 import { JsonLd } from "@/components/public/JsonLd";
+import { Faq, faqJsonLd } from "@/components/public/Faq";
+import { CONTENT_UPDATED } from "@/lib/site";
+
+/** The verses most often quoted from their chapters. */
+const KEY_VERSES = ["2.47", "3.35", "4.7", "6.5", "9.22", "11.32", "18.66"];
 
 export function generateStaticParams() {
   return getChapters().map((c) => ({ chapter: `chapter-${c.number}` }));
@@ -29,7 +34,7 @@ export async function generateMetadata({ params }: PageProps<"/[lang]/bhagavad-g
   if (!data) return {};
   const { chapter: c, shloks } = data;
   const vars = { n: c.number, name: c.title, count: shloks.length, about: c.about };
-  const title = fmt(t.pub.chapterMetaTitle, vars);
+  const title = fitTitle(fmt(t.pub.chapterMetaTitle, vars), fmt(t.pub.chapterMetaTitleShort, vars), fmt(t.pub.chapterH1, vars));
   return {
     title: { absolute: title },
     description: clip(fmt(t.pub.chapterMetaDesc, vars), 160),
@@ -48,6 +53,15 @@ export default async function PublicChapterPage({ params }: PageProps<"/[lang]/b
   const prev = all.find((x) => x.number === c.number - 1);
   const next = all.find((x) => x.number === c.number + 1);
   const url = absolute(gitaChapterPath(c.number, lang));
+  // The chapter's best-known verse: a widely quoted one if the chapter has it, else the app's first
+  // highlight, else the first verse that speaks to a feeling.
+  const key =
+    shloks.find((s) => KEY_VERSES.includes(s.id)) ?? shloks.find((s) => s.highlight) ?? shloks.find((s) => s.moods?.length) ?? shloks[0];
+  const faq = [
+    { q: fmt(p.chapterQAbout, { n: c.number }), a: c.about },
+    { q: fmt(p.chapterQCount, { n: c.number }), a: fmt(p.chapterACount, { n: c.number, name: c.title, sanskrit: lang === "hi" ? c.nameRoman : c.name, count: shloks.length }) },
+    { q: fmt(p.chapterQKey, { n: c.number }), a: fmt(p.chapterAKey, { id: key.id, lesson: key.lesson }) },
+  ];
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -68,9 +82,11 @@ export default async function PublicChapterPage({ params }: PageProps<"/[lang]/b
         url,
         inLanguage: lang === "hi" ? "hi" : "en",
         abstract: c.about,
+        dateModified: CONTENT_UPDATED,
         isPartOf: { "@type": "Book", name: "Bhagavad Gita", url: absolute(gitaHubPath(lang)) },
         hasPart: shloks.map((s) => ({ "@type": "CreativeWork", name: `Bhagavad Gita ${s.id}`, url: absolute(gitaVersePath(s, lang)) })),
       },
+      faqJsonLd(faq),
     ],
   };
 
@@ -103,6 +119,8 @@ export default async function PublicChapterPage({ params }: PageProps<"/[lang]/b
             </li>
           ))}
         </ol>
+
+        <Faq heading={fmt(p.chapterFaqHeading, { n: num(lang, c.number) })} items={faq} className="mt-10" />
 
         <nav aria-label={p.navChapters} className="mt-8 grid grid-cols-2 gap-3">
           {prev ? (

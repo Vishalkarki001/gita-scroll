@@ -166,4 +166,17 @@ test("the proxy's verse counts (public library 404s) match the content", async (
   assert.ok(!isKnownLibraryPath("/bhagavad-gita/chapter-2.0"));
   assert.ok(isKnownLibraryPath("/bhagavad-gita/for/anger"));
   assert.ok(!isKnownLibraryPath("/bhagavad-gita/for/gussa"));
+  // link-preview images of the library pages
+  assert.ok(isKnownLibraryPath("/bhagavad-gita/chapter-2/opengraph-image"));
+  assert.ok(isKnownLibraryPath("/bhagavad-gita/opengraph-image"));
+  assert.ok(isKnownLibraryPath("/bhagavad-gita/for/anger/opengraph-image-1x9k"));
+  assert.ok(!isKnownLibraryPath("/bhagavad-gita/for/gussa/opengraph-image"));
+  assert.ok(!isKnownLibraryPath("/bhagavad-gita/for/anger/extra"));
+});
+
+test("fitTitle picks the most descriptive title that fits a search result", async () => {
+  const { fitTitle, TITLE_MAX } = await import("../src/lib/seo-title.ts");
+  assert.equal(fitTitle("x".repeat(TITLE_MAX + 1), "short one", "s"), "short one");
+  assert.equal(fitTitle("fits", "also"), "fits");
+  assert.equal(fitTitle("x".repeat(80), "y".repeat(70)), "y".repeat(70));
 });

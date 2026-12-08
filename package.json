@@ -16,7 +16,9 @@
     "loadtest:site": "k6 run loadtest/site.js",
     "loadtest:db": "node --env-file=.env scripts/loadtest-db.mjs",
     "test:ui": "node --env-file=.env scripts/test-ui.mjs",
-    "test:attack": "node --env-file=.env scripts/test-attack.mjs"
+    "test:attack": "node --env-file=.env scripts/test-attack.mjs",
+    "seo:audit": "node scripts/seo-audit.mjs",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.13.0",

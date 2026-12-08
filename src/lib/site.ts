@@ -1,3 +1,6 @@
+/** When the verse meanings / library pages last changed (structured data `dateModified`, sitemap). */
+export const CONTENT_UPDATED = "2026-12-08";
+
 export const SITE = {
   name: "Gita Scroll",
   description:

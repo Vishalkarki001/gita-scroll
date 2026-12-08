@@ -60,6 +60,8 @@ export interface Chapter {
 export interface Mood {
   id: MoodId;
   label: string;
+  /** Search-friendly name for the public topic page ("Fear and Anxiety", "Peace of Mind") */
+  topic: string;
   /** Hinglish line shown on the mood feed header */
   tagline: string;
 }
