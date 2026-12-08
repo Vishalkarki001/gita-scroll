@@ -76,7 +76,7 @@ type Result<T> = { data: T; error: null } | { data: null; error: string };
 
 async function call<T>(fn: string, args?: Record<string, unknown>): Promise<Result<T>> {
   try {
-    const { data, error } = await supabase().rpc(fn, args);
+    const { data, error } = await (await supabase()).rpc(fn, args);
     if (error) return { data: null, error: error.message };
     return { data: data as T, error: null };
   } catch (e) {
@@ -101,7 +101,7 @@ export const adminApi = {
     if (!user.email) return { data: null, error: "no email" };
     try {
       const redirectTo = `${window.location.origin}/api/auth/callback?next=${encodeURIComponent("/reset-password")}`;
-      const { error } = await supabase().auth.resetPasswordForEmail(user.email, { redirectTo });
+      const { error } = await (await supabase()).auth.resetPasswordForEmail(user.email, { redirectTo });
       if (error) return { data: null, error: error.message };
     } catch (e) {
       return { data: null, error: e instanceof Error ? e.message : "network" };
@@ -112,7 +112,7 @@ export const adminApi = {
   /** Removes a deleted user's photos (admins may, by Storage policy). */
   async removePhotos(user: string): Promise<void> {
     try {
-      const storage = supabase().storage.from("avatars");
+      const storage = (await supabase()).storage.from("avatars");
       const { data } = await storage.list(user);
       if (data?.length) await storage.remove(data.map((f) => `${user}/${f.name}`));
     } catch {

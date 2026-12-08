@@ -51,6 +51,10 @@ export function LoginScreen() {
   useEffect(() => {
     if (linkError) toast.error(linkError, { id: "link-error" });
   }, [linkError]);
+  // Fetch the login library while the form is being filled in, so pressing the button isn't slower.
+  useEffect(() => {
+    if (isSupabaseConfigured) supabase().catch(() => undefined);
+  }, []);
 
   const callback = (to: string) => `${window.location.origin}/api/auth/callback?next=${encodeURIComponent(to)}`;
   const switchMode = (m: Mode) => {
@@ -84,7 +88,7 @@ export function LoginScreen() {
         setBusy(null);
         return setError(formErrorText(bad, a, t.account));
       }
-      const { error: err } = await supabase().auth.resetPasswordForEmail(mail, { redirectTo: callback(href("/reset-password")) });
+      const { error: err } = await (await supabase()).auth.resetPasswordForEmail(mail, { redirectTo: callback(href("/reset-password")) });
       setBusy(null);
       // Same answer whether or not the email has an account: nobody can use this to find out who uses the app.
       if (err) return setError(friendlyAuthError(err, a));
@@ -99,7 +103,7 @@ export function LoginScreen() {
     }
 
     if (mode === "login") {
-      const { error: err } = await supabase().auth.signInWithPassword({ email: mail, password });
+      const { error: err } = await (await supabase()).auth.signInWithPassword({ email: mail, password });
       if (err) {
         setBusy(null);
         return setError(friendlyAuthError(err, a));
@@ -110,7 +114,7 @@ export function LoginScreen() {
     }
 
     const fullName = cleanName(name);
-    const { data, error: err } = await supabase().auth.signUp({
+    const { data, error: err } = await (await supabase()).auth.signUp({
       email: mail,
       password,
       options: { emailRedirectTo: callback(after), data: fullName ? { full_name: fullName } : undefined },
@@ -142,7 +146,7 @@ export function LoginScreen() {
         setBusy(null);
         return setError(a.errGoogleOff);
       }
-      const { error: err } = await supabase().auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback(after) } });
+      const { error: err } = await (await supabase()).auth.signInWithOAuth({ provider: "google", options: { redirectTo: callback(after) } });
       // On success the browser is already leaving for Google; keep the spinner.
       if (err) {
         setBusy(null);
@@ -154,7 +158,7 @@ export function LoginScreen() {
   async function resend() {
     if (busy) return;
     await guarded("resend", async () => {
-      const { error: err } = await supabase().auth.resend({ type: "signup", email: cleanEmail(email), options: { emailRedirectTo: callback(after) } });
+      const { error: err } = await (await supabase()).auth.resend({ type: "signup", email: cleanEmail(email), options: { emailRedirectTo: callback(after) } });
       setBusy(null);
       if (err) setError(friendlyAuthError(err, a));
       else toast.success(a.resent);

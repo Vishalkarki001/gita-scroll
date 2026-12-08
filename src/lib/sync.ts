@@ -52,7 +52,7 @@ export async function flushReads(): Promise<void> {
   const batch = readQueue.slice(0, MAX_BATCH);
   readQueue = readQueue.slice(MAX_BATCH);
   try {
-    const { error } = await supabase().rpc("record_reads", { p_reads: batch });
+    const { error } = await (await supabase()).rpc("record_reads", { p_reads: batch });
     if (error) throw error;
   } catch {
     update({ dirty: true }); // the next full sync sends them as part of the merge
@@ -107,7 +107,7 @@ let languageSaved = "";
 async function doFullSync() {
   const uid = userId;
   if (!uid) return;
-  const db = supabase();
+  const db = await supabase();
   const pending = readPending(uid);
 
   if (pending.resetPending) {
@@ -174,7 +174,7 @@ async function onEvent(e: StoreEvent) {
 async function writeEvent(e: StoreEvent) {
   const uid = userId;
   if (!uid) return;
-  const db = supabase();
+  const db = await supabase();
   if (e.type === "bookmark") {
     if (e.saved) {
       const p = readPending(uid);

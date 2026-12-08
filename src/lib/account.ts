@@ -1,10 +1,10 @@
 "use client";
 
-import type { User } from "@supabase/supabase-js";
+import type { SupabaseClient, User } from "@supabase/supabase-js";
 import { useSyncExternalStore } from "react";
 import { actions } from "./store";
 import { flushReads, forgetSyncState, listenForChanges, noAccount, startSync, stopSync } from "./sync";
-import { supabase } from "./supabase/client";
+import { hasSessionCookie, supabase } from "./supabase/client";
 import { isSupabaseConfigured } from "./supabase/env";
 import { isPublicPath } from "./auth-routes";
 import { localize, splitLangPath } from "@/i18n/config";
@@ -68,7 +68,7 @@ async function onSignedIn(user: User) {
 
   // The profile row is the source of truth for name + photo; note "last seen" while we're here.
   try {
-    const db = supabase();
+    const db = await supabase();
     const { data } = await db.from("profiles").select("full_name, avatar_url, role").eq("id", user.id).maybeSingle();
     if (data && state.status === "signedIn" && state.account.id === user.id) {
       set({
@@ -121,8 +121,15 @@ export function initAccount() {
   started = true;
   if (!isSupabaseConfigured) return onSignedOut();
   listenForChanges();
-  const auth = supabase().auth;
+  // No session cookie: nobody is signed in in this browser (signing in always reloads the page),
+  // so don't even download the login library.
+  if (!hasSessionCookie()) return onSignedOut();
+  void supabase()
+    .then(watchSession)
+    .catch(() => onSignedOut());
+}
 
+function watchSession({ auth }: SupabaseClient) {
   // getUser asks the server, so a revoked session isn't trusted. Offline, fall back to the saved session.
   void auth
     .getUser()
@@ -156,7 +163,7 @@ export async function signOut(goTo: string): Promise<void> {
   forgetSyncState();
   actions.forgetProgress();
   try {
-    await supabase().auth.signOut({ scope: "local" });
+    await (await supabase()).auth.signOut({ scope: "local" });
   } catch {
     // "local" sign-out clears this device's session even when the network call fails.
   }
@@ -187,7 +194,7 @@ async function squareImage(file: File): Promise<Blob> {
 
 /** Delete every file in the user's photo folder except `keep`. */
 async function cleanAvatarFolder(uid: string, keep?: string) {
-  const storage = supabase().storage.from(AVATAR_BUCKET);
+  const storage = (await supabase()).storage.from(AVATAR_BUCKET);
   const { data } = await storage.list(uid);
   const old = (data ?? []).map((f) => `${uid}/${f.name}`).filter((p) => p !== keep);
   if (old.length) await storage.remove(old);
@@ -211,7 +218,7 @@ async function saveProfile(name: string, photo: File | null | undefined): Promis
   if (state.status !== "signedIn") return "signedOut";
   const account = state.account;
   const uid = account.id;
-  const db = supabase();
+  const db = await supabase();
   let avatarUrl = account.avatarUrl;
 
   if (photo) {
@@ -249,7 +256,7 @@ async function saveProfile(name: string, photo: File | null | undefined): Promis
 export async function changePassword(current: string, next: string): Promise<"wrongPassword" | "save" | "signedOut" | null> {
   if (state.status !== "signedIn") return "signedOut";
   try {
-    const db = supabase();
+    const db = await supabase();
     const check = await db.auth.signInWithPassword({ email: state.account.email, password: current });
     if (check.error) return check.error.code === "invalid_credentials" ? "wrongPassword" : "save";
     const { error } = await db.auth.updateUser({ password: next });
@@ -262,7 +269,7 @@ export async function changePassword(current: string, next: string): Promise<"wr
 /** Set a new password after the reset email (the link signed the person in). */
 export async function setNewPassword(next: string): Promise<"noSession" | "save" | null> {
   try {
-    const db = supabase();
+    const db = await supabase();
     const { data } = await db.auth.getUser();
     if (!data.user) return "noSession";
     const { error } = await db.auth.updateUser({ password: next });
@@ -279,7 +286,7 @@ export async function deleteAccount(goTo: string): Promise<"save" | "signedOut" 
   try {
     // Photos live in Storage, outside the database cascade: remove them first.
     await cleanAvatarFolder(uid).catch(() => undefined);
-    const { error } = await supabase().rpc("delete_my_account");
+    const { error } = await (await supabase()).rpc("delete_my_account");
     if (error) return "save";
   } catch {
     return "save";
